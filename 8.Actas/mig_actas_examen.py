@@ -1,0 +1,609 @@
+# -*- coding: utf-8 -*-
+import pymysql
+from pymysql import Error
+
+class MigradorActasExamen:
+    def __init__(self):
+        self.conexion = None
+        self.facultades = {
+            'fceadm': {'procesar':True,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 115,'despues': 116},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
+            'fiadm': {'procesar':True,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 113,'despues': 114},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
+            'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 117},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
+            'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 120,'despues': 121},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
+            'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 122,'despues': 123},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
+            'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 119,'despues': 118},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
+         }
+        
+
+    def asignar_numeros_acta(self, facultad):
+         
+        config = self.facultades[facultad]
+        facultad_id = config['id']
+        
+        
+        valores_iniciales = {
+            2: 110000,  # FAUD
+            3: 210000,  # FCJS
+            14: 310000, # FCM
+            4: 410000,  # FCS
+            5: 510000,  # FCE
+            1: 610000   # FI
+        }
+        
+        valor_inicial = valores_iniciales.get(facultad_id, 0)
+        
+        if valor_inicial == 0:
+            print(f"Facultad ID {facultad_id} no tiene valor inicial configurado")
+            return False
+        
+        try:
+            with self.conexion.cursor() as cursor:
+                # Ejecutar el UPDATE con numeración incremental
+                update_query = f"""
+                UPDATE `SIU-SIUM`.mig_actas_examen a
+                JOIN (
+                    SELECT 
+                        anio_academico,
+                        fecha,
+                        _geo_id,
+                        actividad_codigo,
+                        ({valor_inicial} + (@rownum := @rownum + 1) - 1) AS group_number
+                    FROM 
+                        (
+                            SELECT DISTINCT anio_academico, fecha, _geo_id, actividad_codigo
+                            FROM `SIU-SIUM`.mig_actas_examen
+                            WHERE nro_acta = '0'
+                            AND (_cal_equivalencia = 0)
+                            AND _idfacultad = {facultad_id}
+                            ORDER BY anio_academico, fecha, _geo_id, actividad_codigo
+                        ) t,
+                        (SELECT @rownum := 0) r
+                ) g ON 
+                    a.anio_academico = g.anio_academico AND 
+                    a.fecha = g.fecha AND 
+                    a._geo_id = g._geo_id AND 
+                    a.actividad_codigo = g.actividad_codigo
+                SET 
+                    a.nro_acta = g.group_number
+                WHERE 
+                    a.nro_acta = '0'
+                    AND (_cal_equivalencia = 0)
+                    AND a._idfacultad = {facultad_id}
+                """
+                
+                cursor.execute(update_query)
+                print(f"Números de acta asignados para {facultad} (ID: {facultad_id}) "
+                    f"con valor inicial: {valor_inicial}")
+                
+                self.conexion.commit()
+                return True
+        except Error as e:
+            print(f"Error al asignar números de acta para {facultad}: {e}")
+            self.conexion.rollback()
+            return False
+
+
+    def conectar(self):
+        """Establece conexión con la base de datos"""
+        try:
+            self.conexion = pymysql.connect(
+                host='tales.um.edu.ar',
+                user='root',
+                password='qmzp1029',
+                database='fcsadm',
+                charset='utf8mb4',
+                cursorclass=pymysql.cursors.DictCursor
+            )
+            return True
+        except Error as e:
+            print(f"Error al conectar: {e}")
+            return False
+
+    def limpiar_tabla(self, facultad_id=None):
+        """Limpia la tabla de actas de examen para una facultad específica"""
+        try:
+            with self.conexion.cursor() as cursor:
+                if facultad_id:
+                    cursor.execute(
+                        "DELETE FROM `SIU-SIUM`.`mig_actas_examen` WHERE `_idfacultad` = %s",
+                        (facultad_id,)
+                    )
+                    print(f"Tabla mig_actas_examen limpiada para facultad ID: {facultad_id}")
+                else:
+                    cursor.execute("TRUNCATE TABLE `SIU-SIUM`.`mig_actas_examen`")
+                    print("Tabla mig_actas_examen limpiada completamente")
+                self.conexion.commit()
+                return True
+        except Error as e:
+            print(f"Error al limpiar tabla: {e}")
+            self.conexion.rollback()
+            return False
+
+    def generar_consulta_actas(self, facultad):
+        """Genera la consulta SQL para migrar actas de examen"""
+        config = self.facultades[facultad]
+        schema = config['schema']
+        facultad_id = config['id']
+        tabla_calificacion = config['tabla_calificacion']
+
+        return f"""
+      
+        INSERT IGNORE INTO `SIU-SIUM`.mig_actas_examen
+        (nro_acta, nro_libro, nro_tomo, renglones_folio, anio_academico,
+         turno_examen_nombre, mesa_examen_nombre, llamado_nombre, actividad_codigo, 
+         fecha, observaciones, escala_nota, estado, `_idfacultad`, `_calificacion_id`, `_libro`,
+         `_folio`,`_idplan`,`_idmateria`,`_idlectivo`,`_idllamado`,`_iddocumento`,`_idtipodoc`,`_reglon`,
+         `_idtipodocumento_siu`,`_propuesta`,`_plan_version`,`_folio_fisico`,`_nota`,`_resultado`,`_tipo_inscripcion`,
+         `_geo_id`,`_cal_equivalencia`,inscripcion_plan,inscripcion_carrera,inscripcion_idlectivo)
+        SELECT 
+          '0' as nro_acta, 
+            (SELECT CONCAT(calificacion_raiz.libro , '_', facultad_raiz.Fac_Acron )) as nro_libro,
+            1 as nro_tomo,
+            '20' as renglones_folio,
+             (SELECT lectivo.lec_reducido FROM {schema}.lectivo WHERE lectivo.idlectivo = calificacion_raiz.Cal_Lec_ID_Ex) as anio_academico,
+          (
+              CONCAT(
+                CONVERT(facultad_raiz.Fac_Acron USING latin1),
+                '_Lec_',
+                CONVERT((SELECT lectivo.lec_reducido FROM {schema}.lectivo WHERE lectivo.idlectivo = calificacion_raiz.Cal_Lec_ID_Ex) USING latin1),
+                '_',
+                CONVERT(geo_raiz.Geo_Iniciales USING latin1),
+                '_',
+                CONVERT(
+                  CONCAT(
+                    UPPER(LEFT(MONTHNAME(calificacion_raiz.fecha), 1)),
+                    LOWER(SUBSTRING(MONTHNAME(calificacion_raiz.fecha), 2))
+                  ) USING latin1
+                )  
+              )
+            )  as turno_examen_nombre,
+            (
+              CONCAT(
+                (SELECT codigo
+                 FROM `SIU-SIUM`.actividades
+                 WHERE actividades._idfacultad = calificacion_raiz.idfacultad
+                    AND actividades._idplan = calificacion_raiz.idplan
+                    AND actividades._idplan = calificacion_raiz.inscripcion_plan
+                   AND actividades._idcarrera = calificacion_raiz.inscripcion_carrera
+                   AND actividades._idmateria = calificacion_raiz.idmateria
+                 LIMIT 1),'_',
+                CONVERT(
+                  CONCAT(
+                    UPPER(LEFT(MONTHNAME(calificacion_raiz.fecha), 1)),
+                    LOWER(SUBSTRING(MONTHNAME(calificacion_raiz.fecha), 2))
+                  ) USING latin1
+                ),'_',lpad(DAY(fecha),2,'0')
+              )
+            ) as mesa_examen_nombre,
+            CONCAT(
+              CONVERT(facultad_raiz.Fac_Acron USING latin1),
+              '_Lec_',
+              CONVERT((SELECT lectivo.lec_reducido FROM {schema}.lectivo WHERE lectivo.idlectivo = calificacion_raiz.Cal_Lec_ID_Ex) USING latin1),
+              '_',
+              CASE 
+                WHEN MONTH(calificacion_raiz.fecha) IN (4,5) THEN 'Llamado 1'
+                WHEN MONTH(calificacion_raiz.fecha) IN (6,7) THEN 'Llamado 2'
+                WHEN MONTH(calificacion_raiz.fecha) IN (8,9) THEN 'Llamado 3'
+                WHEN MONTH(calificacion_raiz.fecha) IN (10,11) THEN 'Llamado 4'
+                WHEN MONTH(calificacion_raiz.fecha) IN (12,1) THEN 'Llamado 5'
+                WHEN MONTH(calificacion_raiz.fecha) IN (2,3) THEN 'Llamado 6'
+                ELSE ''
+              END
+            )  as llamado_nombre,
+            (
+                SELECT codigo
+                FROM `SIU-SIUM`.actividades
+                WHERE actividades._idfacultad = calificacion_raiz.idfacultad
+                 AND actividades.`_idplan` = calificacion_raiz.idplan
+                 AND actividades.`_idplan` = calificacion_raiz.inscripcion_plan
+                AND actividades.`_idcarrera` = calificacion_raiz.inscripcion_carrera
+                AND actividades.`_idmateria` = calificacion_raiz.idmateria
+                LIMIT 1
+            ) as actividad_codigo,
+            fecha as fecha,
+            NULL as observaciones,
+            -1 as escala_nota,  -- Valor temporal que se actualizará después
+            'C' as estado,
+            {facultad_id} as _idfacultad,
+            calificacion_raiz.id as calificacion_id,
+            calificacion_raiz.libro,
+            calificacion_raiz.folio,
+            calificacion_raiz.IDPlan,
+            calificacion_raiz.IDMateria,
+            calificacion_raiz.Cal_Lec_ID_Ex,
+            calificacion_raiz.Cal_Lla_ID_Ex,
+            calificacion_raiz.IDDocumento,
+            calificacion_raiz.IDTipoDoc,
+            0 as renglon,
+            COALESCE((SELECT id_siu FROM `SIU-SIUM`.documento WHERE documento.id_sium = calificacion_raiz.IDTipoDoc), -100) as idtipodocumento_siu,
+            COALESCE((
+                SELECT carrera_siu FROM `SIU-SIUM`.propuesta WHERE LTRIM(RTRIM(codigo_plan_0)) = LTRIM(RTRIM(
+                 SUBSTRING_INDEX(
+                        (SELECT codigo FROM `SIU-SIUM`.actividades 
+                         WHERE actividades._idfacultad = calificacion_raiz.idfacultad 
+                          AND actividades._idplan = calificacion_raiz.idplan 
+                          AND actividades._idplan = calificacion_raiz.inscripcion_plan 
+                         AND actividades.`_idcarrera` = calificacion_raiz.inscripcion_carrera
+                         AND actividades._idmateria = calificacion_raiz.idmateria LIMIT 1), 
+                        '-', 
+                        1
+                    )
+                )) LIMIT 1), -100) as propuesta,
+            COALESCE(( 
+                SELECT plan_siu FROM `SIU-SIUM`.propuesta WHERE LTRIM(RTRIM(codigo_plan_0)) = LTRIM(RTRIM(
+                 SUBSTRING_INDEX(
+                        (SELECT codigo FROM `SIU-SIUM`.actividades 
+                         WHERE actividades._idfacultad = calificacion_raiz.idfacultad 
+                          AND actividades._idplan = calificacion_raiz.idplan 
+                          AND actividades._idplan = calificacion_raiz.inscripcion_plan 
+                         AND actividades.`_idcarrera` = calificacion_raiz.inscripcion_carrera
+                         AND actividades._idmateria = calificacion_raiz.idmateria LIMIT 1), 
+                        '-', 
+                        1
+                    )
+                )) LIMIT 1), -100) as plan_version,
+            calificacion_raiz.folio as folio_fisico,
+            calificacion_raiz.calif as nota,
+            '' as resultado,
+            3 as tipo_inscripcion,
+            calificacion_raiz.Cal_Geo_ID,
+            calificacion_raiz.Cal_Equivalencia,
+            calificacion_raiz.inscripcion_plan,
+            calificacion_raiz.inscripcion_carrera,
+            calificacion_raiz.inscripcion_idlectivo
+        FROM  
+            {tabla_calificacion} as calificacion_raiz
+        LEFT JOIN {schema}.lectivo
+            ON calificacion_raiz.Cal_Lec_ID_Ex = lectivo.IDLectivo
+        INNER JOIN {schema}.facultad
+            ON calificacion_raiz.idfacultad = facultad.idfacultad
+        INNER JOIN `SIU-SIUM`.actividades a 
+            ON calificacion_raiz.IDFacultad = a._idfacultad
+            AND calificacion_raiz.inscripcion_plan = a._idplan
+            AND calificacion_raiz.idplan = a._idplan
+            AND calificacion_raiz.inscripcion_carrera = a.`_idcarrera`
+            AND calificacion_raiz.IDMateria = a._idmateria
+        LEFT JOIN {schema}.geografica geo_raiz
+            ON calificacion_raiz.Cal_Geo_ID = geo_raiz.Geo_ID
+        LEFT JOIN {schema}.facultad facultad_raiz
+            ON calificacion_raiz.idfacultad = facultad_raiz.idfacultad
+        WHERE
+            {schema}.lectivo.Lec_Reducido >= 2014 and Cal_Pase = 0 and Cal_Equivalencia = 0 
+            AND calificacion_raiz.IDFacultad = (SELECT idfacultad FROM {schema}.facultad)
+        ORDER BY
+            calificacion_raiz.fecha,
+            calificacion_raiz.id
+        """
+
+    def actualizar_escala_notas(self, facultad):
+        """Actualiza la escala de notas según la configuración de la facultad"""
+        config = self.facultades[facultad]
+        facultad_id = config['id']
+        escalas = config['escalas']
+        
+        try:
+            with self.conexion.cursor() as cursor:
+                if 'valor_unico' in escalas:  # Caso para FAUD
+                    sql = f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen 
+                    SET escala_nota = {escalas['valor_unico']} 
+                    WHERE `_idfacultad` = {facultad_id}
+                    """
+                    cursor.execute(sql)
+                    print(f"Escala actualizada para {facultad} a {escalas['valor_unico']}")
+                else:  # Caso con fecha de corte
+                    # Actualizar registros <= fecha corte
+                    sql_antes = f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen 
+                    SET escala_nota = {escalas['antes']} 
+                    WHERE `_idfacultad` = {facultad_id} AND fecha <= '{escalas['fecha_corte']}'
+                    """
+                    cursor.execute(sql_antes)
+                    
+                    # Actualizar registros >= fecha corte
+                    sql_despues = f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen 
+                    SET escala_nota = {escalas['despues']} 
+                    WHERE `_idfacultad` = {facultad_id} AND fecha >= '{escalas['fecha_corte']}'
+                    """
+                    cursor.execute(sql_despues)
+                    
+                    print(f"Escalas actualizadas para {facultad}: "
+                          f"<= {escalas['fecha_corte']}:{escalas['antes']}, "
+                          f">= {escalas['fecha_corte']}:{escalas['despues']}")
+                
+                self.conexion.commit()
+                return True
+        except Error as e:
+            print(f"Error al actualizar escalas para {facultad}: {e}")
+            self.conexion.rollback()
+            return False
+
+    def eliminar_actas_recientes(self, fecha_corte='2025-07-01'):
+         
+        try:
+            with self.conexion.cursor() as cursor:
+                 
+                # Consulta de eliminación
+                delete_query = """
+                DELETE FROM `SIU-SIUM`.mig_actas_examen 
+                WHERE fecha > %s
+                """
+                cursor.execute(delete_query, (fecha_corte,))
+                self.conexion.commit()
+                
+                print(f"Eliminadas {cursor.rowcount} actas con fecha posterior a {fecha_corte}")
+                return True
+                
+        except Error as e:
+            print(f"Error al eliminar actas recientes: {e}")
+            self.conexion.rollback()
+            return False
+
+    def modificar_nro_libro_para_diferentes_actas(self,idfacultad):
+        print(f"Actualizamos valor de nro_libro para igual libro folio con distinta actividad o fecha en facultad {idfacultad}")
+        try:
+            with self.conexion.cursor() as cursor:
+                # 1. Limpiar completamente la tabla detalle
+                cursor.execute("SET @prev_libro := NULL, @prev_folio := NULL, @prev_act := NULL, @prev_fecha := NULL, @rn := 0;")
+                   # 2. Insertar TODOS los datos sin filtrar
+                insert_query = f"""
+                UPDATE `SIU-SIUM`.mig_actas_examen m
+                JOIN (
+                    SELECT
+                        a.id,
+                        CONCAT(a.nro_libro, '-', LPAD(a.seq, 3, '0')) AS nro_libro_seq
+                    FROM (
+                        SELECT 
+                            x.*,
+                            @rn := IF(
+                                @prev_libro = x.nro_libro AND @prev_folio = x._folio,
+                                    IF(@prev_act = x.actividad_codigo AND @prev_fecha = x.fecha, @rn, @rn + 1),
+                                    0
+                            ) AS seq,
+                            @prev_libro := x.nro_libro AS _pv1,
+                            @prev_folio := x._folio AS _pv2,
+                            @prev_act := x.actividad_codigo AS _pv3,
+                            @prev_fecha := x.fecha AS _pv4
+                        FROM (
+                            SELECT a.id, a.nro_libro, a._folio, a.actividad_codigo, a.fecha
+                            FROM `SIU-SIUM`.mig_actas_examen a
+                            JOIN (
+                                SELECT nro_libro, _folio
+                                FROM `SIU-SIUM`.mig_actas_examen
+                                WHERE _idfacultad = {idfacultad}
+                                GROUP BY nro_libro, _folio
+                                HAVING COUNT(DISTINCT actividad_codigo) > 1
+                                OR COUNT(DISTINCT fecha) > 1
+                            ) t ON a.nro_libro = t.nro_libro AND a._folio = t._folio
+                            WHERE a._idfacultad = {idfacultad}
+                            ORDER BY a.nro_libro, a._folio, a.fecha, a.actividad_codigo
+                        ) x
+                        CROSS JOIN (SELECT @prev_libro := NULL, @prev_folio := NULL, @prev_act := NULL, @prev_fecha := NULL, @rn := 0) vars
+                    ) a
+                ) seq_calc ON m.id = seq_calc.id
+                SET m.nro_libro = seq_calc.nro_libro_seq;
+                """
+                cursor.execute(insert_query)
+                self.conexion.commit()
+
+                # 3. Limpiamos -000
+                cursor.execute(f"""
+                                update `SIU-SIUM`.mig_actas_examen set 
+                                nro_libro = REPLACE(nro_libro , '-000','')
+                                where _idfacultad  = {idfacultad}
+                                and nro_libro like '%-000'
+                                """)
+                self.conexion.commit()
+
+                # 4. quitamos -
+                cursor.execute(f"""
+                                update `SIU-SIUM`.mig_actas_examen set 
+                                nro_libro = REPLACE(nro_libro , '-',' ')
+                                where _idfacultad  = {idfacultad}
+                                and nro_libro like '%-%'
+                                """)
+                self.conexion.commit()
+
+                # 5. quitamos _
+                cursor.execute(f"""
+                                update `SIU-SIUM`.mig_actas_examen set 
+                                nro_libro = REPLACE(nro_libro , '_',' ')
+                                where _idfacultad  = {idfacultad}
+                                """)
+                self.conexion.commit()
+                
+                print(f"Datos insertados en mig_actas_examen_detalle: {cursor.rowcount} registros para el idfacultad  {idfacultad}")
+                return True
+            
+        except Error as e:
+            print(f"Error al cargar datos detalle completos: {e}")
+            return False
+        except Exception as e:
+            print(f"Error inesperado: {e}")
+            return False
+
+
+
+
+    def cargar_datos_detalle_completo(self,idfacultad):
+        """Carga TODOS los datos desde mig_actas_examen a mig_actas_examen_detalle sin filtrar por facultad"""
+        try:
+            with self.conexion.cursor() as cursor:
+                # 1. Limpiar completamente la tabla detalle
+                cursor.execute(f"delete from  `SIU-SIUM`.`mig_actas_examen_detalle` where _idfacultad = {idfacultad}")
+                print("Tabla mig_actas_examen_detalle limpiada completamente")
+
+                # 2. Insertar TODOS los datos sin filtrar
+                insert_query = f"""
+                INSERT INTO `SIU-SIUM`.mig_actas_examen_detalle (
+                    nro_acta,
+                    nro_libro,
+                    nro_tomo,
+                    renglones_folio,
+                    anio_academico,
+                    turno_examen_nombre,
+                    mesa_examen_nombre,
+                    llamado_nombre,
+                    actividad_codigo,
+                    fecha,
+                    observaciones,
+                    _escala_nota,
+                    _estado,
+                    _idfacultad,
+                    _calificacion_id,
+                    _libro,
+                    folio,
+                    _id,
+                    _idplan,
+                    _idmateria,
+                    _idlectivo,
+                    _idllamado,
+                    _iddocumento,
+                    _idtipodoc,
+                    _nro_acta,
+                    reglon,
+                    _idtipodocumento_siu,
+                    _propuesta,
+                    _plan_version,
+                    _folio_fisico,
+                    _nota,
+                    resultado,
+                    _tipo_inscripcion,
+                    _geo_id,
+                    _cal_equivalencia,
+                    inscripcion_plan,
+                    inscripcion_carrera,
+                    inscripcion_idlectivo
+                )
+                SELECT
+                    nro_acta,
+                    nro_libro,
+                    nro_tomo,
+                    renglones_folio,
+                    anio_academico,
+                    turno_examen_nombre,
+                    mesa_examen_nombre,
+                    llamado_nombre,
+                    actividad_codigo,
+                    fecha,
+                    observaciones,
+                    escala_nota,
+                    estado,
+                    _idfacultad,
+                    _calificacion_id,
+                    _libro,
+                    _folio,
+                    id,
+                    _idplan,
+                    _idmateria,
+                    _idlectivo,
+                    _idllamado,
+                    _iddocumento,
+                    _idtipodoc,
+                    _nro_acta,
+                    _reglon,
+                    _idtipodocumento_siu,
+                    _propuesta,
+                    _plan_version,
+                    _folio_fisico,
+                    _nota,
+                    _resultado,
+                    _tipo_inscripcion,
+                    _geo_id,
+                    _cal_equivalencia,
+                    inscripcion_plan,
+                    inscripcion_carrera,
+                    inscripcion_idlectivo
+                FROM `SIU-SIUM`.mig_actas_examen
+                where _idfacultad = {idfacultad}
+                """
+                print(insert_query)
+                cursor.execute(insert_query)
+                self.conexion.commit()
+                
+                print(f"Datos insertados en mig_actas_examen_detalle: {cursor.rowcount} registros para el idfacultad  {idfacultad}")
+                return True
+                
+        except Error as e:
+            print(f"Error al cargar datos detalle completos: {e}")
+            self.conexion.rollback()
+            return False
+        except Exception as e:
+            print(f"Error inesperado: {e}")
+            self.conexion.rollback()
+            return False
+
+
+    def migrar_actas_facultad(self, facultad):
+        
+        try:
+            if(self.facultades[facultad]['procesar']):
+                print(f"Comienza proceso para facultad id {self.facultades[facultad]['procesar']}")
+                with self.conexion.cursor() as cursor:
+                    cursor.execute("SET lc_time_names = 'es_ES'") 
+
+                    self.limpiar_tabla(self.facultades[facultad]['id'])
+
+                    consulta = self.generar_consulta_actas(facultad)
+                    print(consulta)
+
+                    cursor.execute(consulta)
+                    
+                    print(f"Actas insertadas para {facultad} - Filas afectadas: {cursor.rowcount}")
+                    
+                    self.actualizar_escala_notas(facultad)
+
+                    self.eliminar_actas_recientes('2025-07-01')
+
+                    self.asignar_numeros_acta(facultad)
+
+                    self.modificar_nro_libro_para_diferentes_actas(self.facultades[facultad]['id'])
+
+                    self.cargar_datos_detalle_completo(self.facultades[facultad]['id'])
+
+                    self.conexion.commit()
+                    return True
+            else:
+                print(f"Facultad {self.facultades[facultad]['schema']} está excluida del proceso")
+        except Error as e:
+            print(f"Error al migrar actas para {facultad}: {e}")
+            self.conexion.rollback()
+            return False
+
+    def migrar_todas_actas(self):
+        """Migra actas de examen para todas las facultades"""
+        if not self.conectar():
+            return False
+
+        try:
+            for facultad in self.facultades.keys():
+                print(f"\nProcesando facultad: {facultad}")
+                self.migrar_actas_facultad(facultad)
+            
+            print("\nProceso de migración de actas completado")
+            return True
+        finally:
+            if self.conexion and self.conexion.open:
+                self.conexion.close()
+
+if __name__ == "__main__":
+    migrador = MigradorActasExamen()
+    migrador.migrar_todas_actas()
+
+
+
+
+
+           
+
+# UPDATE mig_actas_examen t
+# JOIN (
+#   SELECT nro_libro, MIN(_folio_fisico) AS min_folio
+#   FROM mig_actas_examen
+#   WHERE nro_acta <> 0
+#   GROUP BY nro_libro
+# ) m ON m.nro_libro = t.nro_libro
+# SET t.nro_libro = CONCAT(t.nro_libro, '-', t._folio_fisico)
+# WHERE t.nro_acta <> 0
+#   AND t._folio_fisico <> m.min_folio;
