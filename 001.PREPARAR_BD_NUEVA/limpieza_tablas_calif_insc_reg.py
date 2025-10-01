@@ -66,6 +66,57 @@ def insert_data(cursor):
         print(f"Ejecutando: {sql_cal}")
         cursor.execute(sql_cal)
 
+def update_regularidad_data(cursor):
+    for fac in facultades:
+        sql_update = f"""UPDATE `SIU-SIUM`.SIUM_{fac}_regularidad  c
+        SET 
+          c._idplan_inscripcion = (
+            SELECT i1.Ins_Pla_ID
+            FROM `SIU-SIUM`.SIUM_{fac}_inscripcion i1
+            INNER JOIN (
+                SELECT IDDocumento, IDTipoDoc, MAX(IDLectivo) AS max_lectivo
+                FROM `SIU-SIUM`.SIUM_{fac}_inscripcion
+                WHERE Ins_Pla_ID != 0
+                  AND Ins_Car_ID != 0
+                  AND IDLectivo <= 36
+                GROUP BY IDDocumento, IDTipoDoc
+            ) ult ON i1.IDDocumento = ult.IDDocumento AND i1.IDTipoDoc = ult.IDTipoDoc AND i1.IDLectivo = ult.max_lectivo
+            WHERE i1.IDDocumento = c.IDDocumento AND i1.IDTipoDoc = c.IDTipoDoc
+            LIMIT 1
+          ),
+          c._idcarrera_inscripcion = (
+            SELECT i1.Ins_Car_ID
+            FROM `SIU-SIUM`.SIUM_{fac}_inscripcion i1
+            INNER JOIN (
+                SELECT IDDocumento, IDTipoDoc, MAX(IDLectivo) AS max_lectivo
+                FROM `SIU-SIUM`.SIUM_{fac}_inscripcion
+                WHERE Ins_Pla_ID != 0
+                  AND Ins_Car_ID != 0
+                  AND IDLectivo <= 36
+                GROUP BY IDDocumento, IDTipoDoc
+            ) ult ON i1.IDDocumento = ult.IDDocumento AND i1.IDTipoDoc = ult.IDTipoDoc AND i1.IDLectivo = ult.max_lectivo
+            WHERE i1.IDDocumento = c.IDDocumento AND i1.IDTipoDoc = c.IDTipoDoc
+            LIMIT 1
+          ),
+          c._inscripcion_idlectivo = (
+            SELECT i1.IDLectivo
+            FROM `SIU-SIUM`.SIUM_{fac}_inscripcion i1
+            INNER JOIN (
+                SELECT IDDocumento, IDTipoDoc, MAX(IDLectivo) AS max_lectivo
+                FROM `SIU-SIUM`.SIUM_{fac}_inscripcion
+                WHERE Ins_Pla_ID != 0
+                  AND Ins_Car_ID != 0
+                  AND IDLectivo <= 36
+                GROUP BY IDDocumento, IDTipoDoc
+            ) ult ON i1.IDDocumento = ult.IDDocumento AND i1.IDTipoDoc = ult.IDTipoDoc AND i1.IDLectivo = ult.max_lectivo
+            WHERE i1.IDDocumento = c.IDDocumento AND i1.IDTipoDoc = c.IDTipoDoc
+            LIMIT 1
+          )
+        WHERE YEAR(c.fecha) >= 2014;
+        """
+        print(f"Ejecutando actualización de regularidades para {fac}...")
+        cursor.execute(sql_update)
+
 def update_inscripcion_data(cursor):
     for fac in facultades:
         sql_update = f"""
@@ -115,7 +166,7 @@ def update_inscripcion_data(cursor):
           )
         WHERE YEAR(c.fecha) >= 2014;
         """
-        print(f"Ejecutando actualización para {fac}...")
+        print(f"Ejecutando actualización de calificaciones para {fac}...")
         cursor.execute(sql_update)
 
 def main():
@@ -124,6 +175,7 @@ def main():
             truncate_tables(cursor)
             insert_data(cursor)
             update_inscripcion_data(cursor)
+            update_regularidad_data(cursor)
         conexion.commit()
     except Error as e:
         print(f"Error: {e}")
