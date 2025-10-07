@@ -15,7 +15,7 @@ conexion = pymysql.connect(
 # Diccionario de facultades con sus códigos y parámetros para la escala
 FACULTADES = {
     'fiadm': {'procesar':True, 'nombre': 'Facultad de Ingeniería', 'id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 113, 'escala_despues': 114},
-    'fceadm': {'procesar':True, 'nombre': 'Facultad de Ciencias Económicas', 'id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 115, 'escala_despues': 116},
+    'fceadm': {'procesar':False, 'nombre': 'Facultad de Ciencias Económicas', 'id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 115, 'escala_despues': 116},
     'fcjsadm': {'procesar':False, 'nombre': 'Facultad de Ciencias Jurídicas y Sociales', 'id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 119, 'escala_despues': 118},
     'fauadm': {'procesar':False, 'nombre': 'Facultad de Arquitectura y Urbanismo', 'id': 2, 'escala_unica': 117},
     'fcmadm': {'procesar':False, 'nombre': 'Facultad de Ciencias Médicas', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 120, 'escala_despues': 121},
@@ -52,25 +52,27 @@ def generar_consulta_insertar_mesas(facultad_id):
         _nombre,
         _turno_examen_nombre
     )
-    SELECT 
-        mesa_examen_nombre AS nombre,
-        turno_examen_nombre,
-        anio_academico,
-        actividad_codigo,
-        (SELECT u.id_siu FROM ubicaciones u WHERE u.id_sium = a._geo_id) AS ubicacion,
-        3 AS tipo_de_mesa,
-        0 AS escala_nota, -- se actualizará luego
-        '' AS observaciones,
-        'P' AS modalidad,
-        a._idfacultad,
+    select
+	mesa_examen_nombre as nombre ,
+	turno_examen_nombre ,
+	anio_academico ,
+	actividad_codigo ,
+	(SELECT u.id_siu FROM ubicaciones u WHERE u.id_sium = a._geo_id) AS ubicacion,
+	3 as tipo_de_mesa,
+	-100 AS escala_nota, -- se actualizará luego
+	'' as observaciones,
+	'P' as modalidad,
+	a._idfacultad,
         a._geo_id,
         a.fecha,
         a.mesa_examen_nombre,
         a.turno_examen_nombre
-    FROM mig_actas_examen a
-    WHERE a._idfacultad = {facultad_id}
-      AND a._cal_equivalencia = 0
-    GROUP BY a.mesa_examen_nombre, a.turno_examen_nombre, a.anio_academico, a.actividad_codigo, a._geo_id, a.fecha, a._idfacultad
+from
+	`SIU-SIUM`.mig_actas_examen a
+where
+	a.`_idfacultad` = {facultad_id}
+	and a.`_cal_equivalencia` = 0
+GROUP BY a.mesa_examen_nombre  , a.turno_examen_nombre   , a.anio_academico , a.actividad_codigo  , a._geo_id , a.fecha, a._idfacultad
     """
 
 def actualizar_escala_mesas(conexion, facultad_data):
@@ -142,3 +144,32 @@ if __name__ == "__main__":
         if conexion.open:
             conexion.close()
             print("Conexión cerrada")
+
+
+
+
+
+
+# select
+# 	nombre,
+# 	turno_examen_nombre,
+# 	anio_academico,
+# 	actividad_codigo,
+# 	ubicacion,
+# 	tipo_de_mesa,
+# 	escala_nota,
+# 	observaciones,
+# 	modalidad,
+# 	_idfacultad,
+# 	_idlectivo,
+# 	_idllamado,
+# 	_id,
+# 	_geo_id,
+# 	_fecha,
+# 	_nombre,
+# 	_turno_examen_nombre,
+# 	plan,
+# 	idmateria
+# from
+# 	mig_mesas
+# 	where _idfacultad  = 1

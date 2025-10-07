@@ -49,17 +49,21 @@ def generar_consulta_turnos(facultad):
     )
     SELECT 
         turno_examen_nombre,
-        anio_academico, 
-        1 as tipo_turno,
-        MIN(fecha_inicio) AS fecha_inicio_minima,
-        MAX(fecha_fin) AS fecha_fin_maxima, 
+        anio_academico ,
+        1 as turno_tipo ,
+        MIN(fecha) AS fecha_inicio_minima,
+        MAX(fecha) AS fecha_fin_maxima, 
         (SELECT idfacultad FROM {facultad}.facultad),
-        ml.`_idlectivo`,
-        ml.`_idllamado`,
-        ml.`_geo_id`
-    FROM `SIU-SIUM`.mig_llamados ml 
-    WHERE `_idfacultad` = (SELECT idfacultad FROM {facultad}.facultad)
-    GROUP BY turno_examen_nombre, anio_academico
+        a._idlectivo ,
+        a._idllamado ,
+        a._geo_id 
+    from
+	`SIU-SIUM`.mig_actas_examen a
+    where 
+        a.`_idfacultad` =   (SELECT idfacultad FROM {facultad}.facultad)
+        and a.`_cal_equivalencia` = 0
+    group by
+        a.turno_examen_nombre
     """
 
 def insertar_turnos_facultades(conexion):
@@ -96,3 +100,24 @@ if __name__ == "__main__":
         if conexion.open:
             conexion.close()
             print("Conexión cerrada")
+
+
+
+
+
+
+# select
+# 	a.turno_examen_nombre,
+# 	a.anio_academico,
+# 	a.turno_tipo,
+# 	 DATE_FORMAT(a.fecha_inicio, '%d/%m/%Y') as Fecha_inicio,
+# 	 DATE_FORMAT(a.fecha_fin, '%d/%m/%Y') as fecha_fin,
+# 	a._idfacultad,
+# 	a._idcalificacion,
+# 	a._id,
+# 	a._geo_id,
+# 	a._idlectivo,
+# 	a._idllamado
+# from
+# 	mig_turnos a
+# 	where a._idfacultad  = 1

@@ -140,7 +140,11 @@ class MigradorActas:
         cursor = self.conexion.cursor()
         try:
             insert_query = f"""
-                insert into `SIU-SIUM`.mig_acta_cursada_promocion( `origen`,`nro_acta` ,`fecha`  ,`renglones_folio` ,`nro_libro`  ,`nro_tomo`  ,`comision_nombre`  ,`anio_academico`  ,`periodo_lectivo_nombre` ,`actividad_codigo` ,`tipo_documento`  ,`nro_documento` ,`propuesta`   ,`plan_version`  ,`folio_fisico`  ,`folio`  ,`renglon`  ,`pct_asistencia`  ,`cond_regularidad`  ,`fecha_vigencia`  ,`escala_nota`  ,`nota`  ,`resultado`  ,`observaciones` ,`_IDDocumento`  ,`_IDTipoDoc`  ,`_IDLectivo` ,`_IDFacultad`  ,`_IDPlan` ,`_IDMateria`,`_nro_libro`,`_idcarrera_actividad`,`_geo_id`)
+                insert into `SIU-SIUM`.mig_acta_cursada_promocion( 
+                `origen`,`nro_acta` ,`fecha`  ,`renglones_folio` ,`nro_libro` 
+                ,`nro_tomo`  ,`comision_nombre`  ,`anio_academico`  ,`periodo_lectivo_nombre` ,`actividad_codigo`
+                ,`tipo_documento`  ,`nro_documento` ,`propuesta`   ,`plan_version`  ,`folio_fisico`  ,`folio`  ,`renglon` 
+                 ,`pct_asistencia`  ,`cond_regularidad`  ,`fecha_vigencia`  ,`escala_nota`  ,`nota`  ,`resultado`  ,`observaciones` ,`_IDDocumento`  ,`_IDTipoDoc`  ,`_IDLectivo` ,`_IDFacultad`  ,`_IDPlan` ,`_IDMateria`,`_nro_libro`,`_idcarrera_actividad`,`_geo_id`)
                 select
                 'R' as origen
                 ,	concat(year(r.fecha), '_', a.codigo ) as nro_acta
@@ -148,15 +152,15 @@ class MigradorActas:
                 when  not fecha between fecini and fecfin  THEN date_add(fecfin , interval -1 DAY)
                 when fecha between fecini and fecfin then fecha
                 end as fecha,
-                20 as reglones_folio
-                ,	concat(  facultad_raiz.Fac_Acron, '_',(select geografica.Geo_Iniciales from {schema}.geografica where geografica.Geo_ID = COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) limit 1), '_', lectivo.lec_reducido) as nro_libro
+                20 as reglones_folio,
+                concat( 'R_' ,facultad_raiz.Fac_Acron, '_',(select geografica.Geo_Iniciales from {schema}.geografica where geografica.Geo_ID = COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) limit 1), '_', lectivo.lec_reducido) as nro_libro
                 ,	1 as nro_tomo
                 ,	COALESCE((SELECT nombre FROM `SIU-SIUM`.mig_comisiones  
                 WHERE mig_comisiones.`_idfacultad` = a.`_idfacultad` 
                 and `SIU-SIUM`.mig_comisiones.`_codigo_plan` = a.codigo_plan
                 and mig_comisiones.anio_academico = lectivo.lec_reducido
                 and mig_comisiones.`_idmateria` = r.IDMateria   
-                -- and mig_comisiones.`_geo_id` = COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1)  
+                 and mig_comisiones.`_geo_id` = COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1)  
                 LIMIT 1),-100) AS comision_nombre
                 ,	lectivo.lec_reducido
                 ,	COALESCE((SELECT periodo_lectivo_nombre FROM `SIU-SIUM`.mig_comisiones  
@@ -221,6 +225,10 @@ class MigradorActas:
                 AND a._idplan = r.`_idplan_inscripcion`
                 and a.`_idcarrera` = r.`_idcarrera_inscripcion` 
                 and r.IDMateria = a.`_idmateria`
+inner join `SIU-SIUM`.propuesta pp
+on a._idfacultad   = pp.idfacultad  
+and a._idplan  =  pp.id_plan 
+and a._idcarrera  = pp.idcarrera 
                 left join {schema}.facultad facultad_raiz
                 on
                 r.idfacultad = facultad_raiz.idfacultad

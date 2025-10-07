@@ -60,6 +60,7 @@ def obtenerPrimeraOcurrenciaCambioDePlan(conexion, facultad, idfacultad, iddocum
                         (SELECT vinculo FROM `SIU-SIUM`.propuesta s WHERE s.IDFacultad =  """ + str(idfacultad) + """ 
                         AND s.id_plan = """ + str(idplan) + """ AND s.idcarrera = """ + str(idcarrera) + """)
                 and inscripcion.idlectivo >= """ + str(idlectivo) + """
+                
                 ORDER BY inscripcion.idlectivo 
                 """
 
@@ -108,6 +109,7 @@ def obtenerfechaPrimeraInscripcionCarreraLectivo(conexion, facultad, idfacultad,
                     AND s.id_plan = """ + str(idplan) + """ 
                     AND s.idcarrera = """ + str(idcarrera) + """)
         and inscripcion.idlectivo <= """ + str(idlectivo) + """
+             and inscripcion.idlectivo >= 25
         ORDER BY inscripcion.fecha ASC limit 1"""
      
     cursor.execute(consulta)
@@ -342,7 +344,7 @@ conexion = pymysql.connect(
     cursorclass=pymysql.cursors.DictCursor
 )
 inicio = datetime.now()
-listafacultades = [ 1,2,3,4,5,14] 
+listafacultades = [ 1] 
 for _idfacultad in listafacultades:
 
     if _idfacultad==1:
@@ -426,7 +428,7 @@ for _idfacultad in listafacultades:
 
     try:
 
-        for lectivo_actual in range(36, 24, -1):  # Recorre desde 36 hasta 25, decrementando en 1    
+        for lectivo_actual in range(37, 24, -1):  # Recorre desde 36 hasta 25, decrementando en 1    
        #for lectivo_actual in [36]:  # Recorre desde 35 hasta 25, decrementando en 1    
             # Lista de facultades
         
@@ -595,3 +597,53 @@ fin = datetime.now()
 print(f"Inicio: {inicio}")
 print(f"Fin: {fin}")
 print(f"Duración: {fin - inicio}")   
+
+
+
+
+
+
+
+
+
+
+
+
+
+# select
+# 	legajo,
+# 	tipo_documento,
+# 	nro_documento,
+# 	propuesta,
+# 	plan_version_ingreso,
+# 	plan_version_actual,
+# 	plan_version_actual_fecha,
+# 	ubicacion,
+# 	modalidad,
+# 	regular,
+# 	calidad,
+# 	anio_academico,
+# 	DATE_FORMAT(fecha_inscripcion, '%d/%m/%Y') as fecha_inscripcion,
+# 	estado_inscripcion,
+# 	noreg_anio_academico,
+# 	noreg_fecha,
+# 	noreg_causa,
+# 	pasivo_fecha,
+# 	pasivo_motivo,
+# 	egre_titulo,
+# 	egre_fecha_egreso,
+# 	egre_nro_expediente,
+# 	egre_promedio,
+# 	egre_promedio_sin_aplazos,
+# 	egre_observaciones,
+# 	ID_LECTIVO_SIUM,
+# 	ID_LECTIVO_MATRICULACION,
+# 	_idfacultad,
+# 	_idplan,
+# 	_idcarrera,
+# 	orientacion,
+# 	division
+# from
+# 	mig_alumnos_para_SIU
+# where
+# 	_idfacultad = 1

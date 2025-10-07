@@ -141,21 +141,20 @@ class MigradorActasExamen:
             1 as nro_tomo,
             '20' as renglones_folio,
              (SELECT lectivo.lec_reducido FROM {schema}.lectivo WHERE lectivo.idlectivo = calificacion_raiz.Cal_Lec_ID_Ex) as anio_academico,
-          (
-              CONCAT(
+            CONCAT(
                 CONVERT(facultad_raiz.Fac_Acron USING latin1),
-                '_Lec_',
-                CONVERT((SELECT lectivo.lec_reducido FROM {schema}.lectivo WHERE lectivo.idlectivo = calificacion_raiz.Cal_Lec_ID_Ex) USING latin1),
-                '_',
-                CONVERT(geo_raiz.Geo_Iniciales USING latin1),
-                '_',
-                CONVERT(
-                  CONCAT(
-                    UPPER(LEFT(MONTHNAME(calificacion_raiz.fecha), 1)),
-                    LOWER(SUBSTRING(MONTHNAME(calificacion_raiz.fecha), 2))
-                  ) USING latin1
-                )  
-              )
+              '_Lec_',
+              CONVERT((SELECT lectivo.lec_reducido FROM {schema}.lectivo WHERE lectivo.idlectivo = calificacion_raiz.Cal_Lec_ID_Ex) USING latin1),
+              '_',
+              CASE 
+                WHEN MONTH(calificacion_raiz.fecha) IN (4,5) THEN 'Turno 1'
+                WHEN MONTH(calificacion_raiz.fecha) IN (6,7) THEN 'Turno 2'
+                WHEN MONTH(calificacion_raiz.fecha) IN (8,9) THEN 'Turno 3'
+                WHEN MONTH(calificacion_raiz.fecha) IN (10,11) THEN 'Turno 4'
+                WHEN MONTH(calificacion_raiz.fecha) IN (12,1) THEN 'Turno 5'
+                WHEN MONTH(calificacion_raiz.fecha) IN (2,3) THEN 'Turno 6'
+                ELSE ''
+              END
             )  as turno_examen_nombre,
             (
               CONCAT(
@@ -166,7 +165,7 @@ class MigradorActasExamen:
                     AND actividades._idplan = calificacion_raiz.inscripcion_plan
                    AND actividades._idcarrera = calificacion_raiz.inscripcion_carrera
                    AND actividades._idmateria = calificacion_raiz.idmateria
-                 LIMIT 1),'_',
+                 LIMIT 1),'_',year(fecha),'_',
                 CONVERT(
                   CONCAT(
                     UPPER(LEFT(MONTHNAME(calificacion_raiz.fecha), 1)),
@@ -244,7 +243,7 @@ class MigradorActasExamen:
                 )) LIMIT 1), -100) as plan_version,
             calificacion_raiz.folio as folio_fisico,
             calificacion_raiz.calif as nota,
-            '' as resultado,
+            'R' as resultado,
             3 as tipo_inscripcion,
             calificacion_raiz.Cal_Geo_ID,
             calificacion_raiz.Cal_Equivalencia,
@@ -274,6 +273,45 @@ class MigradorActasExamen:
             calificacion_raiz.fecha,
             calificacion_raiz.id
         """
+
+    def actualizar_aprobados(self, facultad):
+        """Actualiza las materias aprobadas en SIUM"""
+        config = self.facultades[facultad]
+        schema = config['schema']
+        facultad_id = config['id']
+        
+        try:
+            with self.conexion.cursor() as cursor:
+                # Consulta para actualizar los resultados a 'A' cuando se cumple la condición
+                update_query = f"""
+                UPDATE `SIU-SIUM`.mig_actas_examen a
+                INNER JOIN {schema}.calificacion c ON a._calificacion_id = c.id 
+                INNER JOIN {schema}.escala e ON e.Esc_Fac_ID = c.IDFacultad 
+                    AND c.fecha BETWEEN e.Esc_Desde AND e.Esc_Hasta
+                INNER JOIN {schema}.escalanota en ON e.Esc_Fac_ID = en.ENo_Fac_ID 
+                    AND e.Esc_ID = en.ENo_Esc_ID 
+                    AND en.ENo_Calif = c.calif
+                SET a._resultado = 'A'
+                WHERE a._idfacultad = %s
+                    AND en.ENo_EMa_ID = 1
+                """
+                
+                cursor.execute(update_query, (facultad_id,))
+                filas_afectadas = cursor.rowcount
+                
+                print(f"Resultados actualizados a 'A' para facultad {facultad}: {filas_afectadas} registros")
+                
+                self.conexion.commit()
+                return True
+                
+        except Error as e:
+            print(f"Error al actualizar aprobados para {facultad}: {e}")
+            self.conexion.rollback()
+            return False
+      
+        
+         
+
 
     def actualizar_escala_notas(self, facultad):
         """Actualiza la escala de notas según la configuración de la facultad"""
@@ -339,6 +377,27 @@ class MigradorActasExamen:
             print(f"Error al eliminar actas recientes: {e}")
             self.conexion.rollback()
             return False
+
+    def actualizar_resultado_ausentes(self, facultad_id):
+        """Actualiza el resultado a 'U' cuando la nota es 'AUS'"""
+        try:
+            with self.conexion.cursor() as cursor:
+                update_query = """
+                UPDATE `SIU-SIUM`.mig_actas_examen 
+                SET _resultado = 'U' 
+                WHERE _nota = 'AUS' 
+                AND _idfacultad = %s
+                """
+                cursor.execute(update_query, (facultad_id,))
+                print(f"Resultados actualizados para ausentes en facultad ID: {facultad_id} - Filas afectadas: {cursor.rowcount}")
+                
+                self.conexion.commit()
+                return True
+        except Error as e:
+            print(f"Error al actualizar resultados de ausentes: {e}")
+            self.conexion.rollback()
+            return False
+
 
     def modificar_nro_libro_para_diferentes_actas(self,idfacultad):
         print(f"Actualizamos valor de nro_libro para igual libro folio con distinta actividad o fecha en facultad {idfacultad}")
@@ -559,6 +618,10 @@ class MigradorActasExamen:
                     self.asignar_numeros_acta(facultad)
 
                     self.modificar_nro_libro_para_diferentes_actas(self.facultades[facultad]['id'])
+
+                    self.actualizar_resultado_ausentes(self.facultades[facultad]['id'])
+
+                    self.actualizar_aprobados(facultad)
 
                     self.cargar_datos_detalle_completo(self.facultades[facultad]['id'])
 

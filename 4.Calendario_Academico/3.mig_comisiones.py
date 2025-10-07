@@ -22,6 +22,7 @@ FACULTADES = {
     'fcmadm': 14
 }
 
+
 def limpiar_comisiones(conexion):
     """Vacía la tabla mig_comisiones antes de insertar nuevos datos"""
     try:
@@ -55,7 +56,7 @@ def insertar_comisiones_facultades(conexion):
                 TRIM(CONCAT(TRIM(p.nombre), ' ', TRIM(c.nombre_carrera), '-', TRIM(m.nombre))) AS observaciones,
                 'S' AS instancia_regular,
                 NULL AS escala_nota_regular,
-                '' AS instancia_promocion,
+                es_promocional AS instancia_promocion,
                 NULL AS escala_nota_promocion,
                 a.id,
                 a.`_idfacultad`,
@@ -264,7 +265,6 @@ def insertar_comisiones_sedes(conexion):
                 `_idmateria` 
             FROM `SIU-SIUM`.mig_comisiones
             WHERE (
-                (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 12) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 13) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 4 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
@@ -277,6 +277,42 @@ def insertar_comisiones_sedes(conexion):
             AND ubicacion = 0
             """)
             print("Comisiones para RC insertadas")
+
+
+            # Comisiones para SJ  
+            cursor.execute("""
+            INSERT INTO `SIU-SIUM`.mig_comisiones
+            (nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo, turno, cupo, 
+             ubicacion, observaciones, instancia_regular, escala_nota_regular, 
+             instancia_promocion, escala_nota_promocion, id, `_idfacultad`, 
+             `_idplan`, `_idcarrera`, `_geo_id`, `_idmateria`)
+             SELECT  
+                CONCAT('SJ_', LEFT(nombre, 97)) AS nombre, 
+                anio_academico, 
+                periodo_lectivo_nombre, 
+                actividad_codigo, 
+                turno, 
+                cupo, 
+                5 AS ubicacion, 
+                observaciones, 
+                instancia_regular, 
+                escala_nota_regular, 
+                instancia_promocion, 
+                escala_nota_promocion, 
+                id, 
+                `_idfacultad`, 
+                `_idplan`, 
+                `_idcarrera`, 
+                3 AS `_geo_id`, 
+                `_idmateria` 
+            FROM `SIU-SIUM`.mig_comisiones
+            WHERE (
+                (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 12) OR 
+                (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 13) 
+            )
+            AND ubicacion = 0
+            """)
+            print("Comisiones para SJ insertadas")
 
             # Eliminar comisiones con ubicación 0 (originales)
             cursor.execute("DELETE FROM `SIU-SIUM`.mig_comisiones WHERE ubicacion = 0")
@@ -313,3 +349,10 @@ if __name__ == "__main__":
         if conexion.open:
             conexion.close()
             print("Conexión cerrada")
+
+
+
+
+
+# select  * from mig_comisiones a
+# where a._idfacultad  = 1

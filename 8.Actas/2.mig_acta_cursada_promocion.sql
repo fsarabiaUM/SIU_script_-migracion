@@ -880,7 +880,7 @@ select
 	mig_acta_cursada_promocion.nro_acta,
 	DATE_FORMAT(mig_acta_cursada_promocion.fecha, '%d/%m/%Y') as fecha,
 	mig_acta_cursada_promocion.renglones_folio,
-	mig_acta_cursada_promocion.nro_libro,
+	mig_acta_cursada_promocion.nro_libro ,
 	mig_acta_cursada_promocion.nro_tomo,
 	mig_acta_cursada_promocion.comision_nombre,
 	mig_acta_cursada_promocion.anio_academico,
@@ -911,7 +911,12 @@ select
 	mig_acta_cursada_promocion.`_plan_inscripcion`,
 	mig_acta_cursada_promocion.`_carrera_inscripcion`,
 	mig_acta_cursada_promocion.`_idcarrera_actividad`,
-	mig_acta_cursada_promocion.`_geo_id` 
+	mig_acta_cursada_promocion.`_geo_id` ,
+	(select count(*) from  `SIU-SIUM`.mig_alumnos x 
+	where x._idfacultad = mig_acta_cursada_promocion._IDFacultad and
+	x.tipo_documento = mig_acta_cursada_promocion.tipo_documento and
+	x.nro_documento = mig_acta_cursada_promocion.nro_documento and 
+	x.propuesta = mig_acta_cursada_promocion.propuesta ) as existe_en_mig_alumnos
 from
 	`SIU-SIUM`.mig_acta_cursada_promocion
 	where _IDFacultad  = 1

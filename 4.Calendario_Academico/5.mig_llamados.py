@@ -35,55 +35,133 @@ def insertar_llamados_facultades(conexion):
                 sql = """
                 INSERT INTO `SIU-SIUM`.mig_llamados
                 (turno_examen_nombre, anio_academico, llamado_nombre, fecha_inicio, fecha_fin, `_idfacultad`, `_idlectivo`, `_idllamado`,`_geo_id`)
-                select  a.turno_examen_nombre , anio_academico ,a.llamado_nombre, min(fecha) as fecha_inicio , max(fecha) as fecha_fin  , a._idfacultad , a._idlectivo ,a._idllamado ,a._geo_id    from 
-                `SIU-SIUM`.mig_actas_examen a where a.`_idfacultad`  =1
-                and a.`_cal_equivalencia`  = 0
-                group by a.llamado_nombre ;
+                select
+                a.turno_examen_nombre ,
+                anio_academico ,
+                a.llamado_nombre ,
+                min(fecha) as fecha_inicio ,
+                 max(fecha)  as fecha_fin,
+                a._idfacultad ,
+                a._idlectivo ,
+                a._idllamado ,
+                a._geo_id
+                from
+                `SIU-SIUM`.mig_actas_examen a
+                where
+                a.`_idfacultad` = 1
+                and a.`_cal_equivalencia` = 0
+                group by
+                a.llamado_nombre;
                 """
                 cursor.execute(sql)
                 sql = """
                 INSERT INTO `SIU-SIUM`.mig_llamados
                 (turno_examen_nombre, anio_academico, llamado_nombre, fecha_inicio, fecha_fin, `_idfacultad`, `_idlectivo`, `_idllamado`,`_geo_id`)
-                select  a.turno_examen_nombre , anio_academico ,a.llamado_nombre, min(fecha) as fecha_inicio , max(fecha) as fecha_fin  , a._idfacultad , a._idlectivo ,a._idllamado ,a._geo_id    from 
-                `SIU-SIUM`.mig_actas_examen a where a.`_idfacultad`  =2
-                and a.`_cal_equivalencia`  = 0
-                group by a.llamado_nombre ;
+                select
+                a.turno_examen_nombre ,
+                anio_academico ,
+                a.llamado_nombre ,
+                 min(fecha)  as fecha_inicio ,
+                  max(fecha)   as fecha_fin,
+                a._idfacultad ,
+                a._idlectivo ,
+                a._idllamado ,
+                a._geo_id
+                from
+                `SIU-SIUM`.mig_actas_examen a
+                where
+                a.`_idfacultad` = 2
+                and a.`_cal_equivalencia` = 0
+                group by
+                a.llamado_nombre;
                 """
                 cursor.execute(sql)
                 sql = """
                 INSERT INTO `SIU-SIUM`.mig_llamados
                 (turno_examen_nombre, anio_academico, llamado_nombre, fecha_inicio, fecha_fin, `_idfacultad`, `_idlectivo`, `_idllamado`,`_geo_id`)
-                select  a.turno_examen_nombre , anio_academico ,a.llamado_nombre, min(fecha) as fecha_inicio , max(fecha) as fecha_fin  , a._idfacultad , a._idlectivo ,a._idllamado ,a._geo_id    from 
-                `SIU-SIUM`.mig_actas_examen a where a.`_idfacultad`  =3
-                and a.`_cal_equivalencia`  = 0
-                group by a.llamado_nombre ;
+                select
+                a.turno_examen_nombre ,
+                anio_academico ,
+                a.llamado_nombre ,
+                min(fecha) as fecha_inicio ,
+                  max(fecha)  as fecha_fin,
+                a._idfacultad ,
+                a._idlectivo ,
+                a._idllamado ,
+                a._geo_id
+                from
+                `SIU-SIUM`.mig_actas_examen a
+                where
+                a.`_idfacultad` = 3
+                and a.`_cal_equivalencia` = 0
+                group by
+                a.llamado_nombre;
                 """
                 cursor.execute(sql)
                 sql = """
                 INSERT INTO `SIU-SIUM`.mig_llamados
                 (turno_examen_nombre, anio_academico, llamado_nombre, fecha_inicio, fecha_fin, `_idfacultad`, `_idlectivo`, `_idllamado`,`_geo_id`)
-                select  a.turno_examen_nombre , anio_academico ,a.llamado_nombre, min(fecha) as fecha_inicio , max(fecha) as fecha_fin  , a._idfacultad , a._idlectivo ,a._idllamado ,a._geo_id    from 
-                `SIU-SIUM`.mig_actas_examen a where a.`_idfacultad`  =4
-                and a.`_cal_equivalencia`  = 0
-                group by a.llamado_nombre ;
+                select
+                a.turno_examen_nombre ,
+                anio_academico ,
+                a.llamado_nombre ,
+                 min(fecha)  as fecha_inicio ,
+                 max(fecha)  as fecha_fin,
+                a._idfacultad ,
+                a._idlectivo ,
+                a._idllamado ,
+                a._geo_id
+                from
+                `SIU-SIUM`.mig_actas_examen a
+                where
+                a.`_idfacultad` = 4
+                and a.`_cal_equivalencia` = 0
+                group by
+                a.llamado_nombre;
                 """
                 cursor.execute(sql)
                 sql = """
                 INSERT INTO `SIU-SIUM`.mig_llamados
                 (turno_examen_nombre, anio_academico, llamado_nombre, fecha_inicio, fecha_fin, `_idfacultad`, `_idlectivo`, `_idllamado`,`_geo_id`)
-                select  a.turno_examen_nombre , anio_academico ,a.llamado_nombre, min(fecha) as fecha_inicio , max(fecha) as fecha_fin  , a._idfacultad , a._idlectivo ,a._idllamado ,a._geo_id    from 
-                `SIU-SIUM`.mig_actas_examen a where a.`_idfacultad`  =5
-                and a.`_cal_equivalencia`  = 0
-                group by a.llamado_nombre ;
+                select
+                a.turno_examen_nombre ,
+                anio_academico ,
+                a.llamado_nombre ,
+                  min(fecha) as fecha_inicio ,
+                  max(fecha)  as fecha_fin,
+                a._idfacultad ,
+                a._idlectivo ,
+                a._idllamado ,
+                a._geo_id
+                from
+                `SIU-SIUM`.mig_actas_examen a
+                where
+                a.`_idfacultad` = 5
+                and a.`_cal_equivalencia` = 0
+                group by
+                a.llamado_nombre;
                 """
                 cursor.execute(sql)
                 sql = """
                 INSERT INTO `SIU-SIUM`.mig_llamados
                 (turno_examen_nombre, anio_academico, llamado_nombre, fecha_inicio, fecha_fin, `_idfacultad`, `_idlectivo`, `_idllamado`,`_geo_id`)
-                select  a.turno_examen_nombre , anio_academico ,a.llamado_nombre, min(fecha) as fecha_inicio , max(fecha) as fecha_fin  , a._idfacultad , a._idlectivo ,a._idllamado ,a._geo_id    from 
-                `SIU-SIUM`.mig_actas_examen a where a.`_idfacultad`  =14
-                and a.`_cal_equivalencia`  = 0
-                group by a.llamado_nombre ;
+                select
+                a.turno_examen_nombre ,
+                anio_academico ,
+                a.llamado_nombre ,
+                  min(fecha)  as fecha_inicio ,
+                 max(fecha)  as fecha_fin,
+                a._idfacultad ,
+                a._idlectivo ,
+                a._idllamado ,
+                a._geo_id
+                from
+                `SIU-SIUM`.mig_actas_examen a
+                where
+                a.`_idfacultad` = 14
+                and a.`_cal_equivalencia` = 0
+                group by
+                a.llamado_nombre;
                 """
                 cursor.execute(sql)
                 conexion.commit()
@@ -107,3 +185,23 @@ if __name__ == "__main__":
         if conexion.open:
             conexion.close()
             print("Conexión cerrada")
+
+
+
+#      select
+# 	a.turno_examen_nombre,
+# 	a.anio_academico,
+# 	a.llamado_nombre,
+# 	 DATE_FORMAT(a.fecha_inicio, '%d/%m/%Y') as fecha_inicio,
+# 	 DATE_FORMAT(a.fecha_fin, '%d/%m/%Y') as fecha_fin,
+# 	a._idfacultad,
+# 	a._idlectivo,
+# 	a._idllamado,
+# 	a._id,
+# 	a._es_especial,
+# 	a._geo_id,
+# 	a._turno_examen_nombre_original,
+# 	a._llamado_nombre_original
+# from
+# 	mig_llamados a
+# 	where a._idfacultad  = 1

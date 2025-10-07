@@ -231,6 +231,6 @@ group by a.llamado_nombre
 
 
 select  a.turno_examen_nombre ,anio_academico ,a.llamado_nombre  ,   DATE_FORMAT( min(fecha), '%d/%m/%Y') as fecha_inicio , DATE_FORMAT( max(fecha), '%d/%m/%Y') as fecha_fin  from mig_actas_examen a
- where a.`_idfacultad`  = 14
+ where a.`_idfacultad`  = 1
 and a.`_cal_equivalencia`  = 0
 group by a.llamado_nombre     

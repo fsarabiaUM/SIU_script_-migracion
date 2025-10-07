@@ -40,28 +40,33 @@ def obtener_consulta_por_facultad(id_facultad):
         legajo_pre, legajo_voc, legajo_sup, _idfacultad,
         _idlectivo, _idllamado, _geo_id, idmateria, _idplan
     )
-    SELECT 
-        a.turno_examen_nombre, 
-        a.anio_academico, 
-        a.llamado_nombre, 
-        a.mesa_examen_nombre, 
-        a.actividad_codigo, 
-        a.fecha,
-        '08:00' as hora_inicio, 
-        '22:00' as hora_fin, 
-        NULL as espacio, 
-        '' as legajo_pre, 
-        '' as legajo_voc, 
-        '' as legajo_sup,
-        a._idfacultad,
-        a._idlectivo ,
-        a._idllamado ,
-        a._geo_id ,
-        a._idmateria ,
-        a._idplan 
-    FROM `SIU-SIUM`.mig_actas_examen a 
-    WHERE a._idfacultad = {id_facultad}
-  GROUP BY a.llamado_nombre, a.mesa_examen_nombre
+    select
+	turno_examen_nombre,
+	anio_academico ,
+	llamado_nombre ,
+	mesa_examen_nombre ,
+	actividad_codigo ,
+	fecha,
+	'08:00' as hora_inicio,
+	'22:00' as hora_fin,
+	null as espacio,
+	'' as legajo_pre,
+	'' as legajo_voc,
+	'' as legajo_sup,
+	 _idfacultad,
+	_idlectivo,
+	_idllamado,
+	_geo_id,
+	a._idmateria ,
+	_idplan
+from
+	`SIU-SIUM`.mig_actas_examen a
+where
+	a.`_idfacultad` = {id_facultad}
+	and a.`_cal_equivalencia` = 0
+group by
+	a.llamado_nombre,
+	a.mesa_examen_nombre
     """
 
 def insertar_datos_llamados_mesa(conexion):
