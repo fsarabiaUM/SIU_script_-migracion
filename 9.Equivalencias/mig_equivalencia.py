@@ -15,7 +15,7 @@ class MigradorEquivalencias:
                   },
                   'schema': 'fceadm',
                   'tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion',
-                  'para_migrar': True 
+                  'para_migrar': False 
               },
              'fiadm': {
                  'id': 1,
@@ -137,9 +137,9 @@ class MigradorEquivalencias:
                 )) LIMIT 1), -100) as plan_version,
             calificacion_raiz.fecha as fecha_tramite,
             6 as origen,  -- 6 = Externa
-            '' as documento_numero,
-            NULL as documento_fecha,
-            NULL as documento_tipo,
+            'Res-FI-01/2025' as documento_numero, -- TODO: CAMBIAR PARA OTRA FACULTAD!!!
+            '2025-10-08' as documento_fecha,
+            '102' as documento_tipo,
             NULL as institucion,
             NULL as responsable_academica,  
             NULL as convenio,
@@ -203,114 +203,6 @@ class MigradorEquivalencias:
         ORDER BY calificacion_raiz.fecha, calificacion_raiz.id
         """
 
-    # def generar_consulta_equivalencias_internas(self, facultad):
-    #     """Genera la consulta SQL para equivalencias internas"""
-    #     config = self.facultades[facultad]
-    #     schema = config['schema']
-    #     facultad_id = config['id']
-        
-    #     return f"""
-    #     INSERT INTO `SIU-SIUM`.mig_equivalencia (
-    #         tipo_documento, nro_documento, propuesta_alumno, plan_version, fecha_tramite,
-    #         origen, documento_numero, documento_fecha, documento_tipo, institucion,
-    #         responsable_academica, convenio, propuesta_origen, plan_origen, observaciones,
-    #         elemento, instancia, fecha_otorgada, escala_nota, nota, resultado,
-    #         fecha_vigencia, temas_a_rendir, actividad_ext, fecha_ext, nota_ext,
-    #         libro_ext, acta_ext, folio_ext, actividad_int, fecha_int, nota_int,
-    #         origen_int, resultado_int, _idfacultad, es_externa
-    #     )
-    #     SELECT 
-    #         COALESCE((SELECT id_siu FROM `SIU-SIUM`.documento 
-    #                  WHERE documento.id_sium = calificacion_raiz.IDTipoDoc), -100) as tipo_documento,
-    #         calificacion_raiz.IDDocumento as nro_documento,
-    #         COALESCE((
-    #             SELECT carrera_siu FROM `SIU-SIUM`.propuesta 
-    #             WHERE LTRIM(RTRIM(codigo_plan_0)) = LTRIM(RTRIM(
-    #                 SUBSTRING_INDEX(
-    #                     (SELECT codigo FROM `SIU-SIUM`.actividades 
-    #                      WHERE actividades._idfacultad = calificacion_raiz.idfacultad 
-    #                      AND actividades._idplan = calificacion_raiz.idplan 
-    #                      AND actividades.`_idcarrera` = calificacion_raiz.inscripcion_carrera
-    #                      AND actividades._idmateria = calificacion_raiz.idmateria LIMIT 1), 
-    #                     '-', 
-    #                     1
-    #                 )
-    #             )) LIMIT 1), -100) as propuesta_alumno,
-    #         COALESCE(( 
-    #             SELECT plan_siu FROM `SIU-SIUM`.propuesta 
-    #             WHERE LTRIM(RTRIM(codigo_plan_0)) = LTRIM(RTRIM(
-    #                 SUBSTRING_INDEX(
-    #                     (SELECT codigo FROM `SIU-SIUM`.actividades 
-    #                      WHERE actividades._idfacultad = calificacion_raiz.idfacultad 
-    #                      AND actividades._idplan = calificacion_raiz.idplan 
-    #                      AND actividades.`_idcarrera` = calificacion_raiz.inscripcion_carrera
-    #                      AND actividades._idmateria = calificacion_raiz.idmateria LIMIT 1), 
-    #                     '-', 
-    #                     1
-    #                 )
-    #             )) LIMIT 1), -100) as plan_version,
-    #         calificacion_raiz.fecha as fecha_tramite,
-    #         1 as origen,  -- 1 = Interna
-    #         '' as documento_numero,
-    #         NULL as documento_fecha,
-    #         NULL as documento_tipo,
-    #         NULL as institucion,
-    #         NULL as responsable_academica,  
-    #         NULL as convenio,
-    #         NULL as propuesta_origen,
-    #         NULL as plan_origen,
-    #         CONCAT('Libro:', calificacion_raiz.libro, '-Folio:', calificacion_raiz.folio) as observaciones,
-    #         a._id as elemento,
-    #         10 as instancia,  -- 10 = Equivalencia total
-    #         calificacion_raiz.fecha as fecha_otorgada,
-    #         -100 as escala_nota,
-    #         calificacion_raiz.calif as nota,
-    #         'A' as resultado,  -- A (Aprobado)
-    #         NULL as fecha_vigencia,
-    #         '' as temas_a_rendir,
-    #         '' as actividad_ext,
-    #         NULL as fecha_ext,
-    #         '' as nota_ext,
-    #         '' as libro_ext,
-    #         '' as acta_ext,
-    #         NULL as folio_ext,
-    #         '' as actividad_int,
-    #         NULL as fecha_int,
-    #         '' as nota_int,
-    #         '' as origen_int,
-    #         '' as resultado_int,
-    #         {facultad_id} as _idfacultad,
-    #         'N' as es_externa
-    #     FROM {schema}.calificacion as calificacion_raiz
-    #     INNER JOIN {schema}.lectivo
-    #         ON calificacion_raiz.fecha BETWEEN lectivo.fecini AND lectivo.fecfin
-    #     INNER JOIN {schema}.facultad
-    #         ON calificacion_raiz.idfacultad = facultad.idfacultad
-    #     INNER JOIN `SIU-SIUM`.actividades a 
-    #         ON calificacion_raiz.IDFacultad = a._idfacultad
-    #         AND calificacion_raiz.IDPlan = a._idplan
-    #         AND calificacion_raiz.IDMateria = a._idmateria
-    #     LEFT JOIN (
-    #         SELECT i1.* FROM {schema}.inscripcion i1
-    #         INNER JOIN (
-    #             SELECT IDDocumento, IDTipoDoc, IDFacultad, MAX(IDLectivo) as max_lectivo
-    #             FROM {schema}.inscripcion
-    #             GROUP BY IDDocumento, IDTipoDoc, IDFacultad
-    #         ) i2 ON i1.IDDocumento = i2.IDDocumento 
-    #             AND i1.IDTipoDoc = i2.IDTipoDoc 
-    #             AND i1.IDFacultad = i2.IDFacultad 
-    #             AND i1.IDLectivo = i2.max_lectivo
-    #     ) ins ON ins.IDDocumento = calificacion_raiz.IDDocumento 
-    #         AND ins.IDTipoDoc = calificacion_raiz.IDTipoDoc 
-    #         AND ins.IDFacultad = calificacion_raiz.IDFacultad
-    #     WHERE
-    #         calificacion_raiz.IDFacultad = {facultad_id}
-    #         AND calificacion_raiz.Cal_Equivalencia = 1
-    #         AND YEAR(calificacion_raiz.fecha) >= 2014
-    #         AND {schema}.lectivo.Lec_Reducido >= 2014
-    #     ORDER BY calificacion_raiz.fecha, calificacion_raiz.id
-    #     """
-
     def generar_consulta_equivalencias_internas(self, facultad):
         """Genera la consulta SQL para equivalencias internas desde mig_actas_examen"""
         config = self.facultades[facultad]
@@ -327,61 +219,68 @@ class MigradorEquivalencias:
             fecha_vigencia, temas_a_rendir, actividad_ext, fecha_ext, nota_ext,
             libro_ext, acta_ext, folio_ext, actividad_int, fecha_int, nota_int,
             origen_int, resultado_int, _idfacultad, es_externa,calificacion_id
-        )
-        SELECT
-	COALESCE((select id_siu from `SIU-SIUM`.documento where documento.id_sium = calificacion_raiz.IDTipoDoc) ,-100) as idtipodocumento_siu,
-		calificacion_raiz.IDDocumento ,
-		COALESCE(
-        (
-        select carrera_siu  
-			 from `SIU-SIUM`.propuesta x 
-			where x.idfacultad   = calificacion_raiz.IDFacultad 
-			and x.id_plan   = calificacion_raiz.inscripcion_plan 
-			and x.idcarrera  = calificacion_raiz.inscripcion_carrera 
-        )
-     ,-100) as propuesta,
-	COALESCE(
-        (
-        select plan_siu  
-			 from `SIU-SIUM`.propuesta x 
-			where x.idfacultad   = calificacion_raiz.IDFacultad 
-			and x.id_plan   = calificacion_raiz.inscripcion_plan 
-			and x.idcarrera  = calificacion_raiz.inscripcion_carrera 
-        )
-     ,-100) as  plan_version,
-	calificacion_raiz.fecha as fecha_tramite,
-	1 as origen,
-	'' as documento_numero,
-	'1901-01-01' as documento_fecha,
-	'-100' as documento_tipo,
-	'-100' as institucion,
-	'-100' as responsable_academica,
-	'-100' as convenio,
-	'-100' as propuesta_origen,
-	'-100' as plan_origen,
-	concat('Libro:', calificacion_raiz.libro, '-Folio:', calificacion_raiz.folio) as observaciones,
-	a.elemento as elemento,
-	10 as instancia,
-	calificacion_raiz.fecha as fecha_otorgada,
-	'-100' as escala_nota,
-	calificacion_raiz.calif as nota ,
-	'A' as resultado,
-	'1901-01-01' as fecha_vigencia,
-	'' as temas_a_rendir,
-	'' as actividad_ext,
-	'1901-01-01' as fecha_ext,
-	'' as nota_ext,
-	'' as libro_ext,
-	'' as acta_ext,
-	'-100' as folio_ext,
-	'' as actividad_int,
-	'1901-01-01' as fecha_int,
-	'' as nota_int,
-	'' as origen_int,
-	'' as resultado_int,
-	calificacion_raiz.IDFacultad  as _idfacultad,
-	'N' as es_externa,
-    calificacion_raiz.id
+        )SELECT
+
+COALESCE((select id_siu from `SIU-SIUM`.documento where documento.id_sium = calificacion_raiz.IDTipoDoc) ,-100) as idtipodocumento_siu,
+calificacion_raiz.IDDocumento ,
+COALESCE(
+(
+select carrera_siu  
+from `SIU-SIUM`.propuesta x 
+where x.idfacultad   = calificacion_raiz.IDFacultad 
+and x.id_plan   = calificacion_raiz.inscripcion_plan 
+and x.idcarrera  = calificacion_raiz.inscripcion_carrera 
+)
+,-100) as propuesta,
+COALESCE(
+(
+select plan_siu  
+from `SIU-SIUM`.propuesta x 
+where x.idfacultad   = calificacion_raiz.IDFacultad 
+and x.id_plan   = calificacion_raiz.inscripcion_plan 
+and x.idcarrera  = calificacion_raiz.inscripcion_carrera 
+)
+,-100) as  plan_version,
+calificacion_raiz.fecha as fecha_tramite,
+
+1 as origen,
+'Res-FI-01/2025' as documento_numero, -- TODO: CAMBIAR PARA OTRA FACULTAD!!!
+'2025-10-08' as documento_fecha,
+'102' as documento_tipo,
+1 as institucion, -- Universidad de Mendoza
+
+2 as responsable_academica, -- Facultad de Ingeniería
+null as convenio,
+null as propuesta_origen,
+null as plan_origen,
+concat('Libro:', calificacion_raiz.libro, '-Folio:', calificacion_raiz.folio) as observaciones,
+
+a.elemento as elemento,
+10 as instancia,
+calificacion_raiz.fecha as fecha_otorgada,
+'114' as escala_nota, -- TODO: CAMBIAR PARA OTRA FACULTAD!!!
+calificacion_raiz.calif as nota ,
+
+'A' as resultado,
+NULL as fecha_vigencia,
+'' as temas_a_rendir,
+'' as actividad_ext,
+'1901-01-01' as fecha_ext,
+
+'' as nota_ext,
+'' as libro_ext,
+'' as acta_ext,
+'-100' as folio_ext,
+'' as actividad_int,
+
+calificacion_raiz.fecha as   fecha_int,
+'' as nota_int,
+'Equivalencia' as origen_int,
+'' as resultado_int,
+calificacion_raiz.IDFacultad  as _idfacultad,
+
+'N' as es_externa,
+calificacion_raiz.id
 from  
     {tabla_calificacion}  as calificacion_raiz
 inner  join {schema}.lectivo
@@ -402,7 +301,7 @@ left join {schema}.facultad facultad_raiz
 	on
 	calificacion_raiz.idfacultad = facultad_raiz.idfacultad
 where
-	lectivo.Lec_Reducido >= 2014
+	lectivo.Lec_Reducido >= 2014 and fecha < '2025-07-01'
 	and calificacion_raiz.IDFacultad =  {facultad_id}
     and calificacion_raiz.Cal_Equivalencia  = 1
 order by
@@ -552,6 +451,15 @@ if __name__ == "__main__":
     migrador = MigradorEquivalencias()
     migrador.migrar_todas_equivalencias()
 
+
+
+
+# Verificar las calificaciones que no son equivalencia para convertirlas en MigradorEquivalencias
+# select *  FROM `SIU-SIUM`.SIUM_fiadm_calificacion a
+# where a.Cal_Lec_ID_Ex  = 0
+# and a.Cal_Equivalencia  = 0
+# and   year(fecha)>= 2014
+# order by fecha
 
 
 #     select me._id, me.tipo_documento, me.nro_documento, me.propuesta_alumno, me.plan_version, DATE_FORMAT(me.fecha_tramite, '%d/%m/%Y'), me.origen, me.documento_numero,DATE_FORMAT( me.documento_fecha, '%d/%m/%Y'), me.documento_tipo, me.institucion, me.responsable_academica, me.convenio, me.propuesta_origen, me.plan_origen, me.observaciones, me.elemento, me.instancia, DATE_FORMAT(me.fecha_otorgada, '%d/%m/%Y'), me.escala_nota, me.nota, me.resultado, me.fecha_vigencia, me.temas_a_rendir, me.actividad_ext, me.fecha_ext, me.nota_ext, me.libro_ext, me.acta_ext, me.folio_ext, me.actividad_int, me.fecha_int, me.nota_int, me.origen_int, me.resultado_int, me._idfacultad, me.es_externa from mig_equivalencia me 

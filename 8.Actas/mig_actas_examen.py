@@ -158,6 +158,8 @@ class MigradorActasExamen:
             )  as turno_examen_nombre,
             (
               CONCAT(
+              rtrim(ltrim(geo_raiz.geo_iniciales))
+              ,'_',
                 (SELECT codigo
                  FROM `SIU-SIUM`.actividades
                  WHERE actividades._idfacultad = calificacion_raiz.idfacultad

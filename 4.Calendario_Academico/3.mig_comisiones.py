@@ -46,7 +46,7 @@ def insertar_comisiones_facultades(conexion):
              instancia_promocion, escala_nota_promocion, id, `_idfacultad`, 
              `_idplan`, `_idcarrera`, `_geo_id`, `_idmateria`)
             SELECT 
-                TRIM(CONCAT(TRIM(p.nombre), ' ', TRIM(c.nombre_carrera), '-', TRIM(m.nombre))) AS nombre,
+                TRIM(CONCAT(TRIM(p.nombre), '-', TRIM(c.codigo_propuesta1), '-', TRIM(m.nombre))) AS nombre,
                 mig_periodos_lectivos.anio_academico,
                 mig_periodos_lectivos.nombre,
                 a.codigo AS actividad_codigo,

@@ -124,3 +124,31 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+#     select
+# 	a.turno_examen_nombre,
+# 	a.anio_academico,
+# 	a.llamado_nombre,
+# 	a.mesa_examen_nombre,
+# 	a.actividad_codigo,
+# 	DATE_FORMAT(a.fecha, '%d/%m/%Y') as fecha,
+# 	a.hora_inicio,
+# 	a.hora_fin,
+# 	a.espacio,
+# 	a.legajo_pre,
+# 	a.legajo_voc,
+# 	a.legajo_sup,
+# 	a._idfacultad,
+# 	a._idlectivo,
+# 	a._idllamado,
+# 	a._id,
+# 	a._geo_id,
+# 	a.idmateria,
+# 	a._idplan
+# from
+# 	mig_llamados_mesa a
+# where
+# 	a._idfacultad = 1

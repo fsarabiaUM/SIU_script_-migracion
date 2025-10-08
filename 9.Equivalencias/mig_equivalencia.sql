@@ -311,119 +311,140 @@ DROP TEMPORARY TABLE IF EXISTS temp_calificaciones_completas;
 
 
 
+ 
 
 
 
- SELECT 
-    a.tipo_documento,
-    a.nro_documento,
-    a.propuesta_alumno,
-    a.plan_version,
-    a.fecha_tramite,
-    a.origen,
-    -- Campos de documento respaldatorio (NULL para internas, necesario para pase)
-    CASE 
-        WHEN a.origen = 6 THEN a.documento_numero  -- Pase necesita documento
-        ELSE NULL 
-    END as documento_numero,
-    CASE 
-        WHEN a.origen = 6 THEN NULLIF(a.documento_fecha, '1901-01-01')
-        ELSE NULL 
-    END as documento_fecha,
-    CASE 
-        WHEN a.origen = 6 THEN NULLIF(a.documento_tipo, -100)
-        ELSE NULL 
-    END as documento_tipo,
-    -- Campos de institución externa (NULL para internas, necesario para pase)
-    CASE 
-        WHEN a.origen = 6 THEN NULLIF(a.institucion, -100)  -- Pase necesita institución
-        ELSE NULL 
-    END as institucion,
-    CASE 
-        WHEN a.origen = 6 THEN NULLIF(a.responsable_academica, -100)  -- Pase necesita responsable
-        ELSE NULL 
-    END as responsable_academica,
-    NULL as convenio,  -- Convenio es para origen 7 específicamente
-    -- Campos de propuesta/plan origen (para cambio de propuesta/plan y pase)
-    CASE 
-        WHEN a.origen IN (2, 3, 4, 6) THEN NULLIF(a.propuesta_origen, -100) 
-        ELSE NULL 
-    END as propuesta_origen,
-    CASE 
-        WHEN a.origen IN (2, 3, 4, 6) THEN NULLIF(a.plan_origen, -100)
-        ELSE NULL 
-    END as plan_origen,
-    a.observaciones,
-    a.elemento,
-    a.instancia,
-    a.fecha_otorgada,
-    a.escala_nota,
-    a.nota,
-    a.resultado,
-    -- Fecha vigencia
-    NULLIF(a.fecha_vigencia, '1901-01-01') as fecha_vigencia,
-    -- Campos para equivalencias parciales
-    CASE WHEN a.instancia = 12 THEN a.temas_a_rendir ELSE NULL END as temas_a_rendir,
-    -- Campos de actividad externa (para pase - origen 6)
-    CASE 
-        WHEN a.origen = 6 THEN a.actividad_ext  -- Pase necesita actividad externa
-        ELSE NULL 
-    END as actividad_ext,
-    CASE 
-        WHEN a.origen = 6 THEN NULLIF(a.fecha_ext, '1901-01-01')
-        ELSE NULL 
-    END as fecha_ext,
-    CASE 
-        WHEN a.origen = 6 THEN a.nota_ext
-        ELSE NULL 
-    END as nota_ext,
-    CASE 
-        WHEN a.origen = 6 THEN a.libro_ext
-        ELSE NULL 
-    END as libro_ext,
-    CASE 
-        WHEN a.origen = 6 THEN a.acta_ext
-        ELSE NULL 
-    END as acta_ext,
-    CASE 
-        WHEN a.origen = 6 THEN a.folio_ext
-        ELSE NULL 
-    END as folio_ext,
-    -- Campos de actividad interna (para origen 1 - Interna Libre)
-    CASE 
-        WHEN a.origen = 1 THEN a.elemento  -- Para internas usar el elemento
-        ELSE NULL 
-    END as actividad_int,
-    CASE 
-        WHEN a.origen = 1 THEN COALESCE(NULLIF(a.fecha_int, '1901-01-01'), a.fecha_otorgada)
-        ELSE NULL 
-    END as fecha_int,
-    CASE 
-        WHEN a.origen = 1 THEN a.nota  -- Usar la misma nota para internas
-        ELSE NULL 
-    END as nota_int,
-    CASE 
-        WHEN a.origen = 1 THEN COALESCE(NULLIF(a.origen_int, ''), 'Examen')
-        ELSE NULL 
-    END as origen_int,
-    CASE 
-        WHEN a.origen = 1 THEN COALESCE(NULLIF(a.resultado_int, ''), a.resultado)
-        ELSE NULL 
-    END as resultado_int,
-    -- Campos adicionales para múltiples actividades
-    NULL as actividad_int2,
-    NULL as fecha_int2,
-    NULL as nota_int2,
-    NULL as origen_int2,
-    NULL as resultado_int2,
-    NULL as actividad_int3,
-    NULL as fecha_int3,
-    NULL as nota_int3,
-    NULL as origen_int3,
-    NULL as resultado_int3
+
+
+   SELECT
+    tipo_documento,        -- 1
+    nro_documento,         -- 2
+    propuesta_alumno,      -- 3
+    plan_version,          -- 4
+    DATE_FORMAT(fecha_tramite, '%d/%m/%Y') as fecha_tramite,         -- 5
+    origen,                -- 6
+    documento_numero,      -- 7
+    DATE_FORMAT(documento_fecha, '%d/%m/%Y'),       -- 8
+    documento_tipo,        -- 9
+    institucion,           -- 10
+    responsable_academica, -- 11
+    convenio,              -- 12
+    propuesta_origen,      -- 13
+    plan_origen,           -- 14
+    observaciones,         -- 15
+    elemento,              -- 16
+    instancia,             -- 17
+    DATE_FORMAT(fecha_otorgada, '%d/%m/%Y') as fecha_otorgada,        -- 18
+    escala_nota,           -- 19
+    nota,                  -- 20
+    resultado,             -- 21
+    DATE_FORMAT(fecha_vigencia, '%d/%m/%Y') as fecha_vigencia ,        -- 22
+    temas_a_rendir,        -- 23
+    actividad_ext,         -- 24
+    '' as  fecha_ext,             -- 25
+    nota_ext,              -- 26
+    libro_ext,             -- 27
+    acta_ext,              -- 28
+    '' as folio_ext,             -- 29
+    actividad_ext2,        -- 30
+    fecha_ext2,            -- 31
+    nota_ext2,             -- 32
+    libro_ext2,            -- 33
+    acta_ext2,             -- 34
+    folio_ext2,            -- 35
+    actividad_ext3,        -- 36
+    fecha_ext3,            -- 37
+    nota_ext3,             -- 38
+    libro_ext3,            -- 39
+    acta_ext3,             -- 40
+    folio_ext3,            -- 41
+    actividad_int,         -- 42
+    DATE_FORMAT(fecha_int, '%d/%m/%Y') as fecha_int,             -- 43
+    nota_int,              -- 44
+      origen_int,            -- 45
+    resultado_int,         -- 46
+    actividad_int2,        -- 47
+    fecha_int2,            -- 48
+    nota_int2,             -- 49
+    origen_int2,           -- 50
+    resultado_int2,        -- 51
+    actividad_int3,        -- 52
+    fecha_int3,            -- 53
+    nota_int3,             -- 54
+    origen_int3,           -- 55
+    resultado_int3,        -- 56
+    _id,
+    es_externa,
+    calificacion_id
 FROM mig_equivalencia a
-WHERE a._idfacultad  = 1
-AND a.origen IN (1, 6)   
-   
+where a._idfacultad  = 1
+and a.origen  = 1
+union 
+SELECT
+    tipo_documento,        -- 1
+    nro_documento,         -- 2
+    propuesta_alumno,      -- 3
+    plan_version,          -- 4
+    DATE_FORMAT(fecha_tramite, '%d/%m/%Y') as fecha_tramite,         -- 5
+    origen,                -- 6
+    documento_numero,      -- 7
+    DATE_FORMAT(documento_fecha, '%d/%m/%Y') as documento_fecha,       -- 8
+    documento_tipo,        -- 9
+    institucion,           -- 10
+    responsable_academica, -- 11
+    convenio,              -- 12
+    propuesta_origen,      -- 13
+    plan_origen,           -- 14
+    observaciones,         -- 15
+    elemento,              -- 16
+    instancia,             -- 17
+    DATE_FORMAT(fecha_otorgada, '%d/%m/%Y') as fecha_otorgada,        -- 18
+    escala_nota,           -- 19
+    nota,                  -- 20
+    resultado,             -- 21
+    DATE_FORMAT(fecha_vigencia, '%d/%m/%Y') as fecha_vigencia ,        -- 22
+    temas_a_rendir,        -- 23
+    actividad_ext,         -- 24
+    DATE_FORMAT(  fecha_ext, '%d/%m/%Y') as fecha_ext,             -- 25
+    nota_ext,              -- 26
+    libro_ext,             -- 27
+    acta_ext,              -- 28
+    '' as folio_ext,             -- 29
+    actividad_ext2,        -- 30
+    fecha_ext2,            -- 31
+    nota_ext2,             -- 32
+    libro_ext2,            -- 33
+    acta_ext2,             -- 34
+    folio_ext2,            -- 35
+    actividad_ext3,        -- 36
+    fecha_ext3,            -- 37
+    nota_ext3,             -- 38
+    libro_ext3,            -- 39
+    acta_ext3,             -- 40
+    folio_ext3,            -- 41
+    actividad_int,         -- 42
+    DATE_FORMAT(fecha_int, '%d/%m/%Y') as fecha_int,             -- 43
+    nota_int,              -- 44
+      origen_int,            -- 45
+    resultado_int,         -- 46
+    actividad_int2,        -- 47
+    fecha_int2,            -- 48
+    nota_int2,             -- 49
+    origen_int2,           -- 50
+    resultado_int2,        -- 51
+    actividad_int3,        -- 52
+    fecha_int3,            -- 53
+    nota_int3,             -- 54
+    origen_int3,           -- 55
+    resultado_int3,        -- 56
+    _id,
+    es_externa,
+    calificacion_id
+FROM mig_equivalencia a
+where a._idfacultad  = 1
+and a.origen  = 6
 
-   
+
+
+ 
