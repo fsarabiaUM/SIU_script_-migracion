@@ -325,7 +325,7 @@ DROP TEMPORARY TABLE IF EXISTS temp_calificaciones_completas;
     DATE_FORMAT(fecha_tramite, '%d/%m/%Y') as fecha_tramite,         -- 5
     origen,                -- 6
     documento_numero,      -- 7
-    DATE_FORMAT(documento_fecha, '%d/%m/%Y'),       -- 8
+    DATE_FORMAT(documento_fecha, '%d/%m/%Y') as documento_fecha,       -- 8
     documento_tipo,        -- 9
     institucion,           -- 10
     responsable_academica, -- 11
@@ -380,6 +380,7 @@ DROP TEMPORARY TABLE IF EXISTS temp_calificaciones_completas;
 FROM mig_equivalencia a
 where a._idfacultad  = 1
 and a.origen  = 1
+and propuesta_alumno <> -100
 union 
 SELECT
     tipo_documento,        -- 1
@@ -444,6 +445,7 @@ SELECT
 FROM mig_equivalencia a
 where a._idfacultad  = 1
 and a.origen  = 6
+and propuesta_alumno <> -100
 
 
 
