@@ -359,17 +359,18 @@ class MigradorActasExamen:
             self.conexion.rollback()
             return False
 
-    def eliminar_actas_recientes(self, fecha_corte='2025-07-01'):
-         
+    def eliminar_actas_recientes(self, fecha_corte ,facultad):
+        config = self.facultades[facultad]
+        facultad_id = config['id']
         try:
             with self.conexion.cursor() as cursor:
                  
                 # Consulta de eliminación
                 delete_query = """
                 DELETE FROM `SIU-SIUM`.mig_actas_examen 
-                WHERE fecha > %s
+                WHERE fecha > %s and `_idfacultad` = %s 
                 """
-                cursor.execute(delete_query, (fecha_corte,))
+                cursor.execute(delete_query, (fecha_corte,facultad_id))
                 self.conexion.commit()
                 
                 print(f"Eliminadas {cursor.rowcount} actas con fecha posterior a {fecha_corte}")
@@ -377,6 +378,28 @@ class MigradorActasExamen:
                 
         except Error as e:
             print(f"Error al eliminar actas recientes: {e}")
+            self.conexion.rollback()
+            return False
+        
+    def eliminar_actas_antiguas(self, fecha_corte ,facultad):
+        config = self.facultades[facultad]
+        facultad_id = config['id']
+        try:
+            with self.conexion.cursor() as cursor:
+                 
+                # Consulta de eliminación
+                delete_query = """
+                DELETE FROM `SIU-SIUM`.mig_actas_examen 
+                WHERE fecha < %s and _idfacultad = %s
+                """
+                cursor.execute(delete_query, (fecha_corte,facultad_id))
+                self.conexion.commit()
+                
+                print(f"Eliminadas {cursor.rowcount} actas con fecha anterior a {fecha_corte}")
+                return True
+                
+        except Error as e:
+            print(f"Error al eliminar actas antiguas: {e}")
             self.conexion.rollback()
             return False
 
@@ -615,7 +638,9 @@ class MigradorActasExamen:
                     
                     self.actualizar_escala_notas(facultad)
 
-                    self.eliminar_actas_recientes('2025-07-01')
+                    self.eliminar_actas_recientes('2025-07-01',facultad)
+
+                    self.eliminar_actas_antiguas('2025-07-01',facultad)
 
                     self.asignar_numeros_acta(facultad)
 
