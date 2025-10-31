@@ -13,7 +13,7 @@ conexion = pymysql.connect(
 )
 
 # Diccionario de facultades con sus IDs correspondientes
-FACULTADES = {
+FACULTADES = { 
     'fceadm': 5,
     'fcjsadm': 3,
     'fcmadm': 14,
@@ -22,23 +22,23 @@ FACULTADES = {
     'fiadm': 1
 }
 
-def limpiar_tabla_insc_cursada(conexion):
+def limpiar_tabla_insc_cursada(conexion,facultad_id):
     """Vacía la tabla mig_insc_cursada antes de insertar nuevos datos"""
     try:
         with conexion.cursor() as cursor:
-            cursor.execute("TRUNCATE TABLE `SIU-SIUM`.`mig_insc_cursada`")
+            cursor.execute(f"delete from  `SIU-SIUM`.`mig_insc_cursada` where `_idfacultad` = {facultad_id} ")
             conexion.commit()
-            print("Tabla mig_insc_cursada limpiada correctamente")
+            print(f"Tabla mig_insc_cursada limpiada correctamente para facultad {facultad_id}")
     except Error as e:
         print(f"Error al limpiar la tabla mig_insc_cursada: {e}")
         conexion.rollback()
 
-def insertar_inscripciones_cursada(conexion, id_lectivo=36):
+def insertar_inscripciones_cursada(conexion, facultad, facultad_id,id_lectivo=36):
     """Inserta datos de inscripciones a cursada desde todas las facultades"""
     try:
         with conexion.cursor() as cursor:
             # Plantilla SQL común para todas las facultades
-            plantilla_sql = """
+            plantilla_sql = f"""
             INSERT INTO `SIU-SIUM`.`mig_insc_cursada` (
                 comision_nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo,
                 tipo_documento, nro_documento, propuesta, plan_version, fecha_inscripcion,
@@ -69,7 +69,7 @@ def insertar_inscripciones_cursada(conexion, id_lectivo=36):
                 null AS plan_version,
                 a.Fecha AS fecha_inscripcion,
                 'A' AS estado,
-                '0' AS instancia_regular,
+                'S' AS instancia_regular,
                 d.es_promocional  AS instancia_promocion,
                 d.`_idfacultad`,
                 d.`_idplan`,
@@ -90,18 +90,14 @@ def insertar_inscripciones_cursada(conexion, id_lectivo=36):
             INNER JOIN {facultad}.lectivo l 
                 ON a.IDLectivo = l.IDLectivo 
             WHERE a.IDLectivo = {id_lectivo}
-            and a.idfacultad = {id_facultad}
+            and a.idfacultad = {facultad_id}
             """
             
-            # Procesar cada facultad
-            for facultad, id_facultad in FACULTADES.items():
-                try:
-                    sql_final = plantilla_sql.format(facultad=facultad, id_lectivo=id_lectivo,id_facultad= id_facultad)
-                    cursor.execute(sql_final)
-                    print(f"Inscripciones insertadas desde {facultad} (ID Lectivo: {id_lectivo})")
-                except Error as e:
-                    print(f"Error al insertar inscripciones de {facultad}: {e}")
-                    continue
+            try:
+                cursor.execute(plantilla_sql)
+                print(f"Inscripciones insertadas desde {facultad} (ID Lectivo: {id_lectivo})")
+            except Error as e:
+                print(f"Error al insertar inscripciones de {facultad}: {e}")
             
             conexion.commit()
             print("Proceso de inserción de inscripciones completado")
@@ -112,15 +108,16 @@ def insertar_inscripciones_cursada(conexion, id_lectivo=36):
 
 # Ejecutar las funciones
 if __name__ == "__main__":
-    try:
-        # Limpiar tabla antes de insertar
-        limpiar_tabla_insc_cursada(conexion)
-        
-        # Insertar datos para el lectivo 36 (puede cambiarse este parámetro)
-        insertar_inscripciones_cursada(conexion, id_lectivo=36)
-        
-        
-    finally:
-        if conexion.open:
-            conexion.close()
-            print("Conexión cerrada")
+    for facultad, facultad_id in FACULTADES.items():
+        try:
+            # Limpiar tabla antes de insertar
+            limpiar_tabla_insc_cursada(conexion,facultad_id)
+            
+            # Insertar datos para el lectivo 36 (puede cambiarse este parámetro)
+            insertar_inscripciones_cursada(conexion,facultad, facultad_id, id_lectivo=36)
+            
+            
+        finally:
+            if conexion.open:
+                conexion.close()
+                print("Conexión cerrada")

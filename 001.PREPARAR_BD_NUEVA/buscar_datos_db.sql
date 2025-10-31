@@ -448,6 +448,36 @@ ALTER TABLE `SIUM_fcsadm_regularidad`
 
 
 
+
+
+-- HACER!!!!
+ 
+ UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion AS a
+INNER JOIN fiadm.lectivo AS lectivo
+  ON a.fecha BETWEEN lectivo.fecini AND lectivo.fecfin
+SET a.Cal_Lec_ID_Ex = lectivo.IDLectivo
+WHERE a.IDFacultad = 1
+  AND a.Cal_Equivalencia = 1
+  AND a.Cal_Pase = 0
+  AND a.Cal_Lec_ID_Ex = 0;
+ 
+ 
+  UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion AS a
+INNER JOIN fiadm.lectivo AS lectivo
+  ON a.fecha BETWEEN lectivo.fecini AND lectivo.fecfin
+SET a.Cal_Lec_ID_Ex = lectivo.IDLectivo
+WHERE a.IDFacultad = 1
+  AND a.Cal_Equivalencia = 0
+  AND a.Cal_Pase = 1
+  AND a.Cal_Lec_ID_Ex = 0;
+
+
+
+
+
+
+
+
 -- 1. Actualización para FIADM
 UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion c
 SET 

@@ -63,6 +63,39 @@ class MigradorActas:
         finally:
             cursor.close()
 
+
+    def verificar_fechas_vigencia(self, facultad):
+        """Verifica fechas de vigencia, caso de encontrar insconsistencias calcula la fecha de vigencia correcta"""
+        if not self.conexion:
+            print("No hay conexión a la base de datos.")
+            return
+        config = self.facultades[facultad]
+        facultad_id = config['id']
+
+        cursor = self.conexion.cursor()
+        try:
+            update_query = f"""
+            UPDATE `SIU-SIUM`.mig_acta_cursada_promocion 
+            SET fecha_vigencia = CASE 
+                                    WHEN MONTH(fecha) <= 6 THEN DATE_ADD(fecha, INTERVAL 2 YEAR)
+                                    ELSE DATE_ADD(fecha, INTERVAL 3 YEAR)
+                                END
+            WHERE _IDFacultad = {facultad_id}
+            AND fecha > fecha_vigencia;
+            """
+            cursor.execute(update_query)
+            self.conexion.commit()
+            print(f"Corregida las fechas de regularidad para {facultad}")
+        except Error as e:
+            print(f"Error al corregir las fechas para {facultad}: {e}")
+            self.conexion.rollback()
+        finally:
+            cursor.close()
+
+
+
+
+
     def asignar_numeros_acta(self, facultad):
         """Asigna números de acta consecutivos según facultad"""
         if not self.conexion:
@@ -144,7 +177,7 @@ class MigradorActas:
                 `origen`,`nro_acta` ,`fecha`  ,`renglones_folio` ,`nro_libro` 
                 ,`nro_tomo`  ,`comision_nombre`  ,`anio_academico`  ,`periodo_lectivo_nombre` ,`actividad_codigo`
                 ,`tipo_documento`  ,`nro_documento` ,`propuesta`   ,`plan_version`  ,`folio_fisico`  ,`folio`  ,`renglon` 
-                 ,`pct_asistencia`  ,`cond_regularidad`  ,`fecha_vigencia`  ,`escala_nota`  ,`nota`  ,`resultado`  ,`observaciones` ,`_IDDocumento`  ,`_IDTipoDoc`  ,`_IDLectivo` ,`_IDFacultad`  ,`_IDPlan` ,`_IDMateria`,`_nro_libro`,`_idcarrera_actividad`,`_geo_id`)
+                 ,`pct_asistencia`  ,`cond_regularidad`  ,`fecha_vigencia`  ,`escala_nota`  ,`nota`  ,`resultado`  ,`observaciones` ,`_IDDocumento`  ,`_IDTipoDoc`  ,`_IDLectivo` ,`_IDFacultad`  ,`_IDPlan` ,`_IDMateria`,`_nro_libro`,`_idcarrera_actividad`,`_geo_id`,`_plan_inscripcion`,`_carrera_inscripcion`)
                 select
                 'R' as origen
                 ,	concat(year(r.fecha), '_', a.codigo ) as nro_acta
@@ -217,7 +250,7 @@ class MigradorActas:
                 select
                 concat('R_', facultad_raiz.Fac_Acron, '_', lectivo.lec_reducido) ) as nro_libro,
                 a.`_idcarrera`,
-                COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) as geo_id
+                COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) as geo_id,_idplan_inscripcion,_idcarrera_inscripcion
                 from
                 {tabla_regularidad} r
                 inner join `SIU-SIUM`.actividades a on
@@ -242,7 +275,7 @@ and a._idcarrera  = pp.idcarrera
                 from
                 {schema}.facultad)
                 and not r.fecha is null
-                and lectivo.lec_reducido >= 2014
+         
             """
             print(insert_query)
             cursor.execute(insert_query)
@@ -277,6 +310,7 @@ if __name__ == "__main__":
                 migrador.insertar_actas_desde_regularidad(facultad)
                 migrador.actualizar_escala_notas(facultad)
                 migrador.asignar_numeros_acta(facultad)
+                migrador.verificar_fechas_vigencia(facultad)
 
             migrador.cerrar_conexion()
     except Exception as e:

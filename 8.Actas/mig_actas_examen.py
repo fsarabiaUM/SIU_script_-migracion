@@ -269,7 +269,7 @@ class MigradorActasExamen:
         LEFT JOIN {schema}.facultad facultad_raiz
             ON calificacion_raiz.idfacultad = facultad_raiz.idfacultad
         WHERE
-            {schema}.lectivo.Lec_Reducido >= 2014 and Cal_Pase = 0 and Cal_Equivalencia = 0 
+            {schema}.lectivo.Lec_Reducido >= 2000 and Cal_Pase = 0 and Cal_Equivalencia = 0 
             AND calificacion_raiz.IDFacultad = (SELECT idfacultad FROM {schema}.facultad)
         ORDER BY
             calificacion_raiz.fecha,

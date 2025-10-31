@@ -39,5 +39,5 @@ SELECT
     mig_actas_examen.inscripcion_plan,
     mig_actas_examen.inscripcion_idlectivo
 FROM mig_actas_examen 
-WHERE _idfacultad = 14
+WHERE _idfacultad = 1
     AND _cal_equivalencia = 0;

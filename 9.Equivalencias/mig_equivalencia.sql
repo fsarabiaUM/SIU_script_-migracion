@@ -309,9 +309,38 @@ DROP TEMPORARY TABLE IF EXISTS temp_calificaciones_completas;
 
 
 
+delete from mig_equivalencia 
+where _idfacultad  = 1
+and elemento  = -100
 
+ -- Paso 1: Hacer backup (IMPORTANTE)
 
- 
+-- Paso 2: Crear tabla temporal con ranking
+CREATE TEMPORARY TABLE temp_ranking AS
+SELECT 
+    _id,
+    @row_number := CASE 
+        WHEN @tipo_doc = tipo_documento AND @nro_doc = nro_documento AND @elem = elemento 
+        THEN @row_number + 1 
+        ELSE 1 
+    END AS row_num,
+    @tipo_doc := tipo_documento,
+    @nro_doc := nro_documento,
+    @elem := elemento
+FROM mig_equivalencia 
+CROSS JOIN (SELECT @tipo_doc := '', @nro_doc := '', @elem := '', @row_number := 0) r
+WHERE _idfacultad = 1
+ORDER BY tipo_documento, nro_documento, elemento, origen, instancia, fecha_otorgada;
+
+-- Paso 3: Eliminar los registros que no son la primera ocurrencia
+DELETE a 
+FROM mig_equivalencia a
+INNER JOIN temp_ranking tr ON a._id = tr._id
+WHERE a._idfacultad = 1 
+AND tr.row_num > 1;
+
+-- Paso 4: Limpiar tabla temporal
+DROP TEMPORARY TABLE temp_ranking;
 
 
 

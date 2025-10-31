@@ -210,7 +210,7 @@ class MigradorEquivalencias:
         WHERE
             pase_eq.PEq_Fac_ID = {facultad_id}
             AND calificacion_raiz.IDFacultad = {facultad_id}
-            AND {schema}.lectivo.Lec_Reducido >= 2014
+            AND {schema}.lectivo.Lec_Reducido >= 2000
         ORDER BY calificacion_raiz.fecha, calificacion_raiz.id
         """
 
@@ -230,8 +230,8 @@ class MigradorEquivalencias:
             fecha_vigencia, temas_a_rendir, actividad_ext, fecha_ext, nota_ext,
             libro_ext, acta_ext, folio_ext, actividad_int, fecha_int, nota_int,
             origen_int, resultado_int, _idfacultad, es_externa,calificacion_id
-        )SELECT
-
+        )
+        SELECT
 COALESCE((select id_siu from `SIU-SIUM`.documento where documento.id_sium = calificacion_raiz.IDTipoDoc) ,-100) as idtipodocumento_siu,
 calificacion_raiz.IDDocumento ,
 COALESCE(
@@ -304,6 +304,7 @@ inner JOIN `SIU-SIUM`.actividades a
 	calificacion_raiz.IDFacultad = a._idfacultad
 	and calificacion_raiz.inscripcion_plan = a._idplan
 	and calificacion_raiz.inscripcion_carrera = a.`_idcarrera`
+    and calificacion_raiz.idplan = a._idplan
 	and calificacion_raiz.IDMateria = a._idmateria
 left join {schema}.geografica geo_raiz
 	on
@@ -312,7 +313,7 @@ left join {schema}.facultad facultad_raiz
 	on
 	calificacion_raiz.idfacultad = facultad_raiz.idfacultad
 where
-	lectivo.Lec_Reducido >= 2014 and fecha < '2025-07-01'
+	lectivo.Lec_Reducido >= 2000 and fecha < '2025-07-01'
 	and calificacion_raiz.IDFacultad =  {facultad_id}
     and calificacion_raiz.Cal_Equivalencia  = 1
 order by
@@ -456,7 +457,7 @@ order by
                 set origen_int = 'Equivalencia'
                 where _idfacultad  = {facultad_id}
                 and origen  = 1
-                and a.instancia  <> 11
+                and instancia  <> 11
                 """
                 cursor.execute(sql)
                 self.conexion.commit()

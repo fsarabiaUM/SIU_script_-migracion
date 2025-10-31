@@ -26,7 +26,7 @@ def obtenerPrimeraFechaInscripcionCarreraActual(conexion, facultad, idfacultad, 
             AND Ins_Pla_ID = """ + str(idplan) + """ 
             AND Ins_Car_ID = """ + str(idcarrera) + """
             and inscripcion.idlectivo <= """+ idlectivo +"""
-            and inscripcion.idlectivo >= 25 
+            and inscripcion.idlectivo >= 14 
         ORDER BY inscripcion.fecha ASC LIMIT 1"""
     # print(consulta)
     cursor.execute(consulta)
@@ -109,7 +109,7 @@ def obtenerfechaPrimeraInscripcionCarreraLectivo(conexion, facultad, idfacultad,
                     AND s.id_plan = """ + str(idplan) + """ 
                     AND s.idcarrera = """ + str(idcarrera) + """)
         and inscripcion.idlectivo <= """ + str(idlectivo) + """
-             and inscripcion.idlectivo >= 25
+             and inscripcion.idlectivo >= 14
         ORDER BY inscripcion.fecha ASC limit 1"""
      
     cursor.execute(consulta)
@@ -151,7 +151,7 @@ def obtenerfechaPrimeraInscripcionCarrera(conexion, facultad, idfacultad, iddocu
                 (SELECT vinculo FROM `SIU-SIUM`.propuesta s WHERE s.IDFacultad =  """ + str(idfacultad) + """ 
                 AND s.id_plan = """ + str(idplan) + """ AND s.idcarrera = """ + str(idcarrera) + """)
         and inscripcion.idlectivo <= """ + str(idlectivo) + """
-        and inscripcion.idlectivo >= 25
+        and inscripcion.idlectivo >= 14
         ORDER BY inscripcion.fecha ASC limit 1"""
     cursor.execute(consulta)
     resultado = cursor.fetchone()
@@ -428,7 +428,7 @@ for _idfacultad in listafacultades:
 
     try:
 
-        for lectivo_actual in range(37, 24, -1):  # Recorre desde 36 hasta 25, decrementando en 1    
+        for lectivo_actual in range(37, 14, -1):  # Recorre desde 36 hasta 25, decrementando en 1    
        #for lectivo_actual in [36]:  # Recorre desde 35 hasta 25, decrementando en 1    
             # Lista de facultades
         

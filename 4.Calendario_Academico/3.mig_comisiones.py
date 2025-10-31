@@ -150,6 +150,7 @@ def insertar_comisiones_sedes(conexion):
                 (`_idfacultad` = 1 AND `_idplan` = 8 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 15 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 4 AND `_idcarrera` = 10) OR 
+                (`_idfacultad` = 1 AND `_idplan` = 4 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 10 AND `_idcarrera` = 2) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 13 AND `_idcarrera` = 1) OR
                 (`_idfacultad` = 1 AND `_idplan` = 6 AND `_idcarrera` = 1) OR 
@@ -211,7 +212,10 @@ def insertar_comisiones_sedes(conexion):
                 2 AS `_geo_id`, 
                 `_idmateria` 
             FROM `SIU-SIUM`.mig_comisiones
-            WHERE (
+            WHERE (                       
+                (`_idfacultad` = 1 AND `_idplan` = 4 AND `_idcarrera` = 1) OR 
+                (`_idfacultad` = 1 AND `_idplan` = 4 AND `_idcarrera` = 4) OR 
+                (`_idfacultad` = 1 AND `_idplan` = 14 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 6 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 9 AND `_idcarrera` = 2) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 12 AND `_idcarrera` = 1) OR 
