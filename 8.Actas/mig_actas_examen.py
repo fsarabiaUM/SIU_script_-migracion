@@ -6,8 +6,8 @@ class MigradorActasExamen:
     def __init__(self):
         self.conexion = None
         self.facultades = {
-            'fceadm': {'procesar':False,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 115,'despues': 116},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
-            'fiadm': {'procesar':True,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 113,'despues': 114},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
+            'fceadm': {'procesar':True,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 115,'despues': 116},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
+            'fiadm': {'procesar':False,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 113,'despues': 114},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
             'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 117},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
             'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 120,'despues': 121},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
             'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 122,'despues': 123},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
@@ -640,7 +640,7 @@ class MigradorActasExamen:
 
                     self.eliminar_actas_recientes('2025-07-01',facultad)
 
-                    self.eliminar_actas_antiguas('2025-07-01',facultad)
+                    # self.eliminar_actas_antiguas('2025-07-01',facultad)
 
                     self.asignar_numeros_acta(facultad)
 
