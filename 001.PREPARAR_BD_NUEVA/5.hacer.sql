@@ -18,9 +18,10 @@ WHERE a.IDFacultad = 1
   AND a.Cal_Equivalencia = 0
   AND a.Cal_Pase = 1
   AND a.Cal_Lec_ID_Ex = 0;
+-- ------------------------------------------------------------------------------------------
 
   -- FE
-  UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
+ UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
 INNER JOIN fceadm.lectivo AS lectivo
   ON a.fecha BETWEEN lectivo.fecini AND lectivo.fecfin
 SET a.Cal_Lec_ID_Ex = lectivo.IDLectivo
@@ -28,8 +29,8 @@ WHERE a.IDFacultad = 5
   AND a.Cal_Equivalencia = 1
   AND a.Cal_Pase = 0
   AND a.Cal_Lec_ID_Ex = 0;
-
-UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
+  
+  UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
 INNER JOIN fceadm.lectivo AS lectivo
   ON a.fecha BETWEEN lectivo.fecini AND lectivo.fecfin
 SET a.Cal_Lec_ID_Ex = lectivo.IDLectivo
@@ -37,6 +38,7 @@ WHERE a.IDFacultad = 5
   AND a.Cal_Equivalencia = 0
   AND a.Cal_Pase = 1
   AND a.Cal_Lec_ID_Ex = 0;
+-- ------------------------------------------------------------------------------------------
 
   -- FCJS
   UPDATE `SIU-SIUM`.SIUM_fcjsadm_calificacion AS a

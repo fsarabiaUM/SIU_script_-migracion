@@ -8,9 +8,22 @@ INSERT INTO `SIU-SIUM`.SIUM_fiadm_calificacion SELECT * FROM fiadm.calificacion 
 -- delete from `SIU-SIUM`.SIUM_fceadm_regularidad
 -- delete from `SIU-SIUM`.SIUM_fceadm_inscripcion
 -- delete from `SIU-SIUM`.SIUM_fceadm_calificacion
-INSERT INTO `SIU-SIUM`.SIUM_fceadm_regularidad SELECT * FROM fceadm.regularidad where IDFacultad = 5;
-INSERT INTO `SIU-SIUM`.SIUM_fceadm_inscripcion SELECT * FROM fceadm.inscripcion where IDFacultad = 5;
-INSERT INTO `SIU-SIUM`.SIUM_fceadm_calificacion SELECT * FROM fceadm.calificacion where IDFacultad = 5;
+INSERT INTO `SIU-SIUM`.SIUM_fceadm_regularidad(
+IDDocumento,IDTipoDoc,IDLectivo,IDFacultad,IDPlan,IDMateria,fecha,Reg_Externa,Reg_Observ,Reg_Impresa,Reg_Vencimiento,Reg_ID) 
+SELECT IDDocumento, IDTipoDoc, IDLectivo, IDFacultad, IDPlan, IDMateria, fecha, Reg_Externa, Reg_Observ, Reg_Impresa, Reg_Vencimiento, Reg_ID
+FROM fceadm.regularidad where IDFacultad = 5;
+
+INSERT INTO `SIU-SIUM`.SIUM_fceadm_inscripcion(IDFacultad
+,IDDocumento,IDTipoDoc,IDLectivo,Fecha,Chequera,Matricula,Factura,Curso,Ins_Pla_ID,Ins_Car_ID,Ins_Geo_ID
+,Ins_Asentado,Ins_Provisoria,Ins_Barras,Ins_Cohorte,Ins_Remota,Ins_Imprimir,Ins_Edad,Ins_Observaciones
+,Ins_OffsetPago,Ins_Libre,Ins_Div_ID,Ins_Debe_Matricula,Ins_ID,created,updated) 
+SELECT IDFacultad, IDDocumento, IDTipoDoc, IDLectivo, Fecha, Chequera, Matricula, Factura, Curso, Ins_Pla_ID, Ins_Car_ID, Ins_Geo_ID, Ins_Asentado, Ins_Provisoria, Ins_Barras, Ins_Cohorte, Ins_Remota, Ins_Imprimir, Ins_Edad, Ins_Observaciones, Ins_OffsetPago, Ins_Libre, Ins_Div_ID, Ins_Debe_Matricula, Ins_ID, created, updated
+FROM fceadm.inscripcion where IDFacultad = 5;
+
+INSERT INTO `SIU-SIUM`.SIUM_fceadm_calificacion(IDDocumento
+,IDTipoDoc,IDFacultad,IDPlan,IDMateria,fecha,calif,libro,folio,Cal_Promociona,Cal_Equivalencia,automatica,Cal_Pase
+,Cal_Geo_ID,Cal_Lec_ID_Rg,Cal_Lec_ID_Ex,Cal_Lla_ID_Ex,Cal_Calif_Esc,id) 
+SELECT IDDocumento, IDTipoDoc, IDFacultad, IDPlan, IDMateria, fecha, calif, libro, folio, Cal_Promociona, Cal_Equivalencia, automatica, Cal_Pase, Cal_Geo_ID, Cal_Lec_ID_Rg, Cal_Lec_ID_Ex, Cal_Lla_ID_Ex, Cal_Calif_Esc, id FROM fceadm.calificacion where IDFacultad = 5;
 
 -- delete from `SIU-SIUM`.SIUM_fcjsadm_regularidad
 -- delete from `SIU-SIUM`.SIUM_fcjsadm_inscripcion

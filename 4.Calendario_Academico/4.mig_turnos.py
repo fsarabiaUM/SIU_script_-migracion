@@ -14,28 +14,28 @@ conexion = pymysql.connect(
 
 # Diccionario de facultades con sus códigos
 FACULTADES = {
-    'fiadm': 'Facultad de Ingeniería',
-    'fceadm': 'Facultad de Ciencias Económicas',
-    'fcjsadm': 'Facultad de Ciencias Jurídicas y Sociales',
-    'fauadm': 'Facultad de Arquitectura y Urbanismo',
-    'fcsadm': 'Facultad de Ciencias de la Salud',
-    'fcmadm': 'Facultad de Ciencias Médicas'
+    'fiadm': {'idfacultad':1,'migrar':False} ,
+    'fceadm': {'idfacultad':5,'migrar':True},
+    'fcjsadm': {'idfacultad':3,'migrar':False},
+    'fauadm': {'idfacultad':2,'migrar':False},
+    'fcsadm': {'idfacultad':4,'migrar':False},
+    'fcmadm': {'idfacultad':14,'migrar':False}
 }
 
-def limpiar_tabla_turnos(conexion):
+def limpiar_tabla_turnos(conexion,idfacultad,facultad):
     """Vacía la tabla mig_turnos antes de insertar nuevos datos"""
     try:
         with conexion.cursor() as cursor:
-            cursor.execute("TRUNCATE TABLE `SIU-SIUM`.`mig_turnos`")
+            cursor.execute(f"delete from  `SIU-SIUM`.`mig_turnos` where  `_idfacultad` =  {idfacultad}")
             conexion.commit()
-            print("Tabla mig_turnos limpiada correctamente")
+            print(f"Tabla mig_turnos limpiada correctamente para facultad {facultad}")
     except Error as e:
         print(f"Error al limpiar la tabla mig_turnos: {e}")
         conexion.rollback()
 
-def generar_consulta_turnos(facultad):
-    """Genera la consulta SQL para insertar turnos de una facultad"""
-    return f"""
+def generar_turnos(facultad):
+    """insertar turnos de una facultad"""
+    sql=  f"""
     INSERT INTO `SIU-SIUM`.`mig_turnos` (
         turno_examen_nombre,
         anio_academico,
@@ -65,26 +65,31 @@ def generar_consulta_turnos(facultad):
     group by
         a.turno_examen_nombre
     """
-
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(sql)
+            conexion.commit()
+            print(f"Turnos insertados para {facultad} ")
+    except Error as e:
+        print(f"Error al insertar turnos de la  tabla mig_turnos: {e}")
+        conexion.rollback()
+   
 def insertar_turnos_facultades(conexion):
     """Inserta datos de turnos de examen para todas las facultades"""
     try:
         with conexion.cursor() as cursor:
-            # Limpiar tabla antes de comenzar
-            limpiar_tabla_turnos(conexion)
-            
             # Procesar cada facultad
-            for facultad, nombre in FACULTADES.items():
-                try:
-                    sql = generar_consulta_turnos(facultad)
-                    cursor.execute(sql)
-                    print(f"Turnos insertados para {nombre} ({facultad})")
-                except Error as e:
-                    print(f"Error al insertar turnos para {facultad}: {e}")
-                    continue
-            
-            conexion.commit()
-            print("Proceso de inserción de turnos completado")
+            for facultad, datos in FACULTADES.items():
+                if datos['migrar']:
+                    try:
+                        limpiar_tabla_turnos(conexion,datos['idfacultad'],facultad)
+                        generar_turnos(facultad)
+                    except Error as e:
+                        print(f"Error al insertar turnos para {facultad}: {e}")
+                        continue
+                
+                conexion.commit()
+                print("Proceso de inserción de turnos completado")
             
     except Error as e:
         print(f"Error general en inserción de turnos: {e}")

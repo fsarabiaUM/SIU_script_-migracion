@@ -14,4 +14,4 @@ SELECT
     _idplan, 
     _idcarrera
 FROM mig_periodos_lectivos a
-where a._idfacultad   = 1
+where a._idfacultad   = 5

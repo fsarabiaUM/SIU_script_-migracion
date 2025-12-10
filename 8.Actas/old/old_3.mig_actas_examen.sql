@@ -618,9 +618,9 @@ where fcsadm.lectivo.Lec_Reducido  >= 2014
 
  -- Modificamos las escalas de notas
  -- FI
-UPDATE `SIU-SIUM`.mig_actas_examen set escala_nota = 113 where mig_actas_examen.`_idfacultad`  = 1 and fecha <='2012-09-14';
+UPDATE `SIU-SIUM`.mig_actas_examen set escala_nota = 138   where mig_actas_examen.`_idfacultad`  = 1 and fecha <='2012-09-14';
  
-UPDATE `SIU-SIUM`.mig_actas_examen set escala_nota = 114  where mig_actas_examen.`_idfacultad`  = 1 and fecha >='2012-09-15';
+UPDATE `SIU-SIUM`.mig_actas_examen set escala_nota = 108   where mig_actas_examen.`_idfacultad`  = 1 and fecha >='2012-09-15';
 
 -- FCE
 UPDATE `SIU-SIUM`.mig_actas_examen set escala_nota = 115 where mig_actas_examen.`_idfacultad`  = 5 and fecha <='2014-10-29';

@@ -8,6 +8,7 @@ class MigradorEquivalencias:
         self.facultades = {
               'fceadm': {
                   'id': 5,
+                  'sigla':'FCE',
                   'escalas': {
                       'fecha_corte': '2014-10-29',
                       'antes': 115,
@@ -16,23 +17,25 @@ class MigradorEquivalencias:
                   'schema': 'fceadm',
                   'tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion',
                   'tabla_regularidad': '`SIU-SIUM`.SIUM_fceadm_regularidad',
-                  'para_migrar': False 
+                  'para_migrar': True 
               },
              'fiadm': {
                  'id': 1,
+                'sigla':'FI',
                  'escalas': {
                      'fecha_corte': '2012-09-14',
-                     'antes': 113,
-                     'despues': 114
+                     'antes': 138  ,
+                     'despues': 108 
                  },
                  'schema': 'fiadm',
                  'tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' ,
                  'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad',
-                  'para_migrar': True 
+                  'para_migrar': False 
              }
               ,
               'fauadm': {
                   'id': 2,
+                   'sigla':'FAUD',
                   'escalas': {
                       'valor_unico': 117
                   },
@@ -43,6 +46,7 @@ class MigradorEquivalencias:
               },
               'fcmadm': {
                   'id': 14,
+                   'sigla':'FCM',
                   'escalas': {
                       'fecha_corte': '2012-03-31',
                       'antes': 120,
@@ -55,6 +59,7 @@ class MigradorEquivalencias:
               },
              'fcsadm': {
                  'id': 4,
+                  'sigla':'FCS',
                  'escalas': {
                      'fecha_corte': '2012-03-31',
                      'antes': 122,
@@ -67,6 +72,7 @@ class MigradorEquivalencias:
              },
               'fcjsadm': {
                   'id': 3,
+                   'sigla':'FCJS',
                   'escalas': {
                       'fecha_corte': '2014-10-31',
                       'antes': 119,
@@ -168,8 +174,8 @@ class MigradorEquivalencias:
             'Materia externa S/N' as actividad_ext,
             pase_eq.PEq_FechaOriginal as fecha_ext,
             pase_eq.Peq_CalifOriginal as nota_ext,
-            pase_eq.PEq_LibroOriginal as libro_ext,
-            CONCAT(pase_eq.PEq_LibroOriginal, '_', pase_eq.PEq_FolioOriginal) as acta_ext,
+            substring(pase_eq.PEq_LibroOriginal,1,20) as libro_ext,
+            '' as acta_ext,
             pase_eq.PEq_FolioOriginal as folio_ext,
             '' as actividad_int,
             NULL as fecha_int,
@@ -218,6 +224,7 @@ class MigradorEquivalencias:
         """Genera la consulta SQL para equivalencias internas desde mig_actas_examen"""
         config = self.facultades[facultad]
         facultad_id = config['id']
+        sigla = config['sigla']
         schema = config['schema']
         tabla_calificacion = config['tabla_calificacion']
 
@@ -255,7 +262,7 @@ and x.idcarrera  = calificacion_raiz.inscripcion_carrera
 calificacion_raiz.fecha as fecha_tramite,
 
 1 as origen,
-'Res-FI-01/2025' as documento_numero, -- TODO: CAMBIAR PARA OTRA FACULTAD!!!
+'Res-{sigla}-01/2025' as documento_numero, -- TODO: CAMBIAR PARA OTRA FACULTAD!!!
 '2025-10-08' as documento_fecha,
 '4' as documento_tipo,
 NULL as institucion,  
@@ -357,11 +364,22 @@ order by
                     update `SIU-SIUM`.mig_equivalencia 
                     set instancia  = 11,  origen_int = 'Cursada'
                     where _idfacultad  = {facultad_id}
-                    and origen  = 1
+                    and origen  = 1 and   escala_nota = 108
                     and nota in ('0','1','2','3','4','5')
                     """
                     cursor.execute(sql)
                     self.conexion.commit()
+
+                    sql = f"""
+                    update `SIU-SIUM`.mig_equivalencia 
+                    set instancia  = 11,  origen_int = 'Cursada'
+                    where _idfacultad  = {facultad_id}
+                    and origen  = 1 and   escala_nota = 138
+                    and nota in ('0','1','2','3')
+                    """
+                    cursor.execute(sql)
+                    self.conexion.commit()
+
                     print(f"Limpieza equivalencia interna para Facultad {facultad}, calificaciones desaprobadas pasan a ser")
 
                 if  facultad_id == 2:  # Caso para FAUD OK
@@ -527,6 +545,31 @@ order by
         
         try:
             with self.conexion.cursor() as cursor:
+
+                sql = f"""
+                    UPDATE `SIU-SIUM`.mig_equivalencia 
+                    SET nota = 'AP'
+                    WHERE nota = 'Ap'
+                    """
+                cursor.execute(sql)
+                self.conexion.commit()
+
+                sql = f"""
+                    UPDATE `SIU-SIUM`.mig_equivalencia 
+                    SET nota = ''
+                    WHERE nota = 'EQV'
+                    """
+                cursor.execute(sql)
+                self.conexion.commit()
+
+                sql = f"""
+                    UPDATE `SIU-SIUM`.mig_equivalencia 
+                    SET nota_ext = SUBSTRING(nota_ext,1,10)
+                    where length(nota_ext  )>=10
+                    """
+                cursor.execute(sql)
+                self.conexion.commit()
+                
                 if 'valor_unico' in escalas:  # Caso para FAUD
                     sql = f"""
                     UPDATE `SIU-SIUM`.mig_equivalencia 

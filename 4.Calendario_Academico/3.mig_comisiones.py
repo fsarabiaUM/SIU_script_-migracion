@@ -14,32 +14,32 @@ conexion = pymysql.connect(
 
 # Diccionario de facultades con sus IDs correspondientes
 FACULTADES = {
-    'fiadm': 1,
-    'fceadm': 5,
-    'fcjsadm': 3,
-    'fauadm': 2,
-    'fcsadm': 4,
-    'fcmadm': 14
+    'fiadm': {'idfacultad':1,'migrar':True} ,
+    'fceadm': {'idfacultad':5,'migrar':False},
+    'fcjsadm': {'idfacultad':3,'migrar':False},
+    'fauadm': {'idfacultad':2,'migrar':False},
+    'fcsadm': {'idfacultad':4,'migrar':False},
+    'fcmadm': {'idfacultad':14,'migrar':False}
 }
 
 
-def limpiar_comisiones(conexion):
+def limpiar_comisiones(conexion,idfacultad):
     """Vacía la tabla mig_comisiones antes de insertar nuevos datos"""
     try:
         with conexion.cursor() as cursor:
-            cursor.execute("TRUNCATE TABLE `SIU-SIUM`.`mig_comisiones`")
+            cursor.execute(f"delete from `SIU-SIUM`.`mig_comisiones` where `_idfacultad` = {idfacultad}")
             conexion.commit()
             print("Tabla mig_comisiones limpiada correctamente")
     except Error as e:
         print(f"Error al limpiar la tabla mig_comisiones: {e}")
         conexion.rollback()
 
-def insertar_comisiones_facultades(conexion):
+def insertar_comisiones_facultades(conexion,facultad):
     """Inserta datos de comisiones desde todas las facultades"""
     try:
         with conexion.cursor() as cursor:
             # Plantilla SQL común para todas las facultades
-            plantilla_sql = """
+            plantilla_sql = f"""
             INSERT IGNORE INTO `SIU-SIUM`.mig_comisiones
             (nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo, turno, cupo, 
              ubicacion, observaciones, instancia_regular, escala_nota_regular, 
@@ -69,7 +69,7 @@ def insertar_comisiones_facultades(conexion):
                 ON a.`_idfacultad` = c.IDFacultad
                 AND a.`_idplan` = c.id_plan
                 AND a.`_idcarrera` = c.IDCarrera
-            INNER JOIN {facultad}.plan p
+            INNER JOIN {{facultad}}.plan p
                 ON a.`_idfacultad` = p.IDFacultad
                 AND a.`_idplan` = p.IDPlan
             INNER JOIN `SIU-SIUM`.mig_periodos_lectivos
@@ -78,44 +78,37 @@ def insertar_comisiones_facultades(conexion):
                 AND a.`_idcarrera` = mig_periodos_lectivos._idcarrera
             INNER JOIN (
                 SELECT IDFacultad, IDPlan, Mat_ID_Real, nombre
-                FROM {facultad}.materia
+                FROM {{facultad}}.materia
                 WHERE CHAR_LENGTH(nombre) = (
                     SELECT MIN(CHAR_LENGTH(nombre))
-                    FROM {facultad}.materia AS m2
-                    WHERE m2.IDFacultad = {facultad}.materia.IDFacultad
-                      AND m2.IDPlan = {facultad}.materia.IDPlan
-                      AND m2.Mat_ID_Real = {facultad}.materia.Mat_ID_Real
+                    FROM {{facultad}}.materia AS m2
+                    WHERE m2.IDFacultad = {{facultad}}.materia.IDFacultad
+                      AND m2.IDPlan = {{facultad}}.materia.IDPlan
+                      AND m2.Mat_ID_Real = {{facultad}}.materia.Mat_ID_Real
                 )
             ) m
                 ON a.`_idfacultad` = m.IDFacultad
                 AND a.`_idplan` = m.IDPlan
                 AND a.`_idmateria` = m.Mat_ID_Real
-            WHERE a.`_idfacultad` = (SELECT idfacultad FROM {facultad}.facultad)
+            WHERE a.`_idfacultad` = (SELECT idfacultad FROM {{facultad}}.facultad)
             """
             
-            # Procesar cada facultad
-            for facultad, id_facultad in FACULTADES.items():
-                try:
-                    sql_final = plantilla_sql.format(facultad=facultad)
-                    cursor.execute(sql_final)
-                    print(f"Comisiones insertadas desde {facultad}")
-                except Error as e:
-                    print(f"Error al insertar comisiones de {facultad}: {e}")
-                    continue
-            
+            sql_final = plantilla_sql.format(facultad=facultad)
+            cursor.execute(sql_final)
             conexion.commit()
+            print(f"Comisiones insertadas desde {facultad}")
             print("Proceso de inserción de comisiones por facultad completado")
-            
+             
     except Error as e:
         print(f"Error general en inserción de comisiones: {e}")
         conexion.rollback()
 
-def insertar_comisiones_sedes(conexion):
+def insertar_comisiones_sedes(conexion,idfacultad):
     """Inserta comisiones para las sedes regionales (Mendoza, San Rafael, etc.)"""
     try:
         with conexion.cursor() as cursor:
             # Comisiones para Mendoza
-            cursor.execute("""
+            cursor.execute(f"""
             INSERT INTO `SIU-SIUM`.mig_comisiones
             (nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo, turno, cupo, 
              ubicacion, observaciones, instancia_regular, escala_nota_regular, 
@@ -182,11 +175,12 @@ def insertar_comisiones_sedes(conexion):
                 (`_idfacultad` = 14 AND `_idplan` = 5 AND `_idcarrera` = 1) 
             )
             AND ubicacion = 0
+            and `_idfacultad` = {idfacultad}            
             """)
             print("Comisiones para Mendoza insertadas")
 
             # Comisiones para San Rafael
-            cursor.execute("""
+            cursor.execute(f"""
             INSERT INTO `SIU-SIUM`.mig_comisiones
             (nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo, turno, cupo, 
              ubicacion, observaciones, instancia_regular, escala_nota_regular, 
@@ -238,11 +232,12 @@ def insertar_comisiones_sedes(conexion):
                 (`_idfacultad` = 14 AND `_idplan` = 5 AND `_idcarrera` = 1)  
             )
             AND ubicacion = 0
+            and `_idfacultad` = {idfacultad}     
             """)
             print("Comisiones para San Rafael insertadas")
 
             # Comisiones para RC  
-            cursor.execute("""
+            cursor.execute(f"""
             INSERT INTO `SIU-SIUM`.mig_comisiones
             (nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo, turno, cupo, 
              ubicacion, observaciones, instancia_regular, escala_nota_regular, 
@@ -279,12 +274,13 @@ def insertar_comisiones_sedes(conexion):
                 (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2)  
             )
             AND ubicacion = 0
+            and `_idfacultad` = {idfacultad}     
             """)
             print("Comisiones para RC insertadas")
 
 
             # Comisiones para SJ  
-            cursor.execute("""
+            cursor.execute(f"""
             INSERT INTO `SIU-SIUM`.mig_comisiones
             (nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo, turno, cupo, 
              ubicacion, observaciones, instancia_regular, escala_nota_regular, 
@@ -315,18 +311,20 @@ def insertar_comisiones_sedes(conexion):
                 (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 13) 
             )
             AND ubicacion = 0
+            and `_idfacultad` = {idfacultad}     
             """)
             print("Comisiones para SJ insertadas")
 
             # Eliminar comisiones con ubicación 0 (originales)
-            cursor.execute("DELETE FROM `SIU-SIUM`.mig_comisiones WHERE ubicacion = 0")
+            cursor.execute(f"DELETE FROM `SIU-SIUM`.mig_comisiones WHERE ubicacion = 0  and `_idfacultad` = {idfacultad}     ")
             print("Comisiones originales eliminadas")
 
             # Actualizar código de plan
-            cursor.execute("""
+            cursor.execute(f"""
             UPDATE `SIU-SIUM`.mig_comisiones
             SET `_codigo_plan` = SUBSTRING_INDEX(actividad_codigo, '-', 1)
             WHERE actividad_codigo LIKE '%-%'
+            and `_idfacultad` = {idfacultad}     
             """)
             print("Códigos de plan actualizados")
 
@@ -340,15 +338,18 @@ def insertar_comisiones_sedes(conexion):
 # Ejecutar las funciones
 if __name__ == "__main__":
     try:
-        # Limpiar tabla antes de insertar
-        limpiar_comisiones(conexion)
-        
-        # Insertar comisiones por facultad
-        insertar_comisiones_facultades(conexion)
-        
-        # Insertar comisiones para sedes regionales
-        insertar_comisiones_sedes(conexion)
-        
+        # Procesar cada facultad
+        for facultad, datos in FACULTADES.items():
+            print(f"Procesando facultad {facultad} , valor se migra {datos['migrar']}")
+            if datos['migrar']:
+                # Limpiar tabla antes de insertar
+                limpiar_comisiones(conexion,datos['idfacultad'])
+                
+                # Insertar comisiones por facultad
+                insertar_comisiones_facultades(conexion,facultad)
+                
+                # Insertar comisiones para sedes regionales
+                insertar_comisiones_sedes(conexion,datos['idfacultad'])
     finally:
         if conexion.open:
             conexion.close()

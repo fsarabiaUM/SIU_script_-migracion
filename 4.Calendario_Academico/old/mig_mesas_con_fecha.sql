@@ -334,9 +334,9 @@ WHERE a._idfacultad = (select idfacultad from fcmadm.facultad)
  
  -- Modificamos las escalas de notas
  -- FI
-UPDATE `SIU-SIUM`.mig_mesas set escala_nota = 113 where mig_mesas.`_idfacultad`  = 1 and `_fecha` <='2012-09-14';
+UPDATE `SIU-SIUM`.mig_mesas set escala_nota = 138   where mig_mesas.`_idfacultad`  = 1 and `_fecha` <='2012-09-14';
  
-UPDATE `SIU-SIUM`.mig_mesas set escala_nota = 114  where mig_mesas.`_idfacultad`  = 1 and `_fecha` >='2012-09-15';
+UPDATE `SIU-SIUM`.mig_mesas set escala_nota = 108   where mig_mesas.`_idfacultad`  = 1 and `_fecha` >='2012-09-15';
 
 -- FCE
 UPDATE `SIU-SIUM`.mig_mesas set escala_nota = 115 where mig_mesas.`_idfacultad`  = 5 and `_fecha` <='2014-10-29';

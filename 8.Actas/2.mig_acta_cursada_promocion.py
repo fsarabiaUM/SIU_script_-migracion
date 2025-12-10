@@ -13,8 +13,9 @@ class MigradorActas:
         # }
 
         self.facultades = {
-            'FI': {'id': 1, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad','schema':'fiadm'}
+         'FI': {'id': 1, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad','schema':'fiadm'}
         }
+
         try:
             self.conexion = mysql.connector.connect(
                 host=host,
@@ -38,8 +39,8 @@ class MigradorActas:
         cursor = self.conexion.cursor()
         try:
             if facultad_id == 1:  # FI
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 113 WHERE _idfacultad = 1 AND fecha <= '2012-09-14'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 114 WHERE _idfacultad = 1 AND fecha >= '2012-09-15'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138   WHERE _idfacultad = 1 AND fecha <= '2012-09-14'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108  WHERE _idfacultad = 1 AND fecha >= '2012-09-15'")
             elif facultad_id == 5:  # FCE
                 cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 115 WHERE _idfacultad = 5 AND fecha <= '2014-10-29'")
                 cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 116 WHERE _idfacultad = 5 AND fecha >= '2014-10-30'")
@@ -180,7 +181,8 @@ class MigradorActas:
                  ,`pct_asistencia`  ,`cond_regularidad`  ,`fecha_vigencia`  ,`escala_nota`  ,`nota`  ,`resultado`  ,`observaciones` ,`_IDDocumento`  ,`_IDTipoDoc`  ,`_IDLectivo` ,`_IDFacultad`  ,`_IDPlan` ,`_IDMateria`,`_nro_libro`,`_idcarrera_actividad`,`_geo_id`,`_plan_inscripcion`,`_carrera_inscripcion`)
                 select
                 'R' as origen
-                ,	concat(year(r.fecha), '_', a.codigo ) as nro_acta
+               -- ,	concat(year(r.fecha), '_', a.codigo ) as nro_acta
+               , 0 as nro_acta
                 , case 	
                 when  not fecha between fecini and fecfin  THEN date_add(fecfin , interval -1 DAY)
                 when fecha between fecini and fecfin then fecha
@@ -222,14 +224,12 @@ class MigradorActas:
                 limit 1 ) ,-100) as propuesta
                 ,
                 COALESCE(
-                ( 
-                select plan_siu from `SIU-SIUM`.propuesta where codigo_plan_0 = 
-                (SELECT actividades.codigo_plan FROM `SIU-SIUM`.actividades 
-                WHERE actividades._idfacultad = r.idfacultad 
-                AND actividades._idplan = r.`_idplan_inscripcion`
-                and actividades.`_idcarrera` = r.`_idcarrera_inscripcion` 
-                AND actividades._idmateria = r.idmateria LIMIT 1) 
-                limit 1) ,-100) as plan_version
+( 
+select plan_siu from `SIU-SIUM`.propuesta where 
+propuesta.idfacultad = a._idfacultad
+and propuesta.id_plan= a._idplan
+and propuesta.idcarrera= a._idcarrera
+ limit 1) ,-100) as plan_version
                 ,	null as folio_fisico
                 ,	-1 as folio
                 ,	-1 as renglon

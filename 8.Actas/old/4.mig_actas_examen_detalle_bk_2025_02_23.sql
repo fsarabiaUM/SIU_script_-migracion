@@ -399,7 +399,7 @@ and calificacion_raiz.IDFacultad = (select idfacultad from fcmadm.facultad);
 UPDATE mig_actas_examen_detalle 
 INNER JOIN fiadm.calificacion  ON mig_actas_examen_detalle.calificacion_id = calificacion.id
 LEFT JOIN `SIU-SIUM`.escala_notas ON escala_notas.`_idfacultad` = 1
-    AND escala_notas.escala_nota = 113
+    AND escala_notas.escala_nota = 138  
     AND RTRIM(LTRIM(calificacion.calif)) = RTRIM(LTRIM(escala_notas.nota))
 SET mig_actas_examen_detalle.resultado = escala_notas.escala_nota_resultado,
 	mig_actas_examen_detalle.nota  = escala_notas.nota 
@@ -410,7 +410,7 @@ WHERE mig_actas_examen_detalle.idfacultad = 1
 UPDATE mig_actas_examen_detalle 
 INNER JOIN fiadm.calificacion  ON mig_actas_examen_detalle.calificacion_id = calificacion.id
 LEFT JOIN `SIU-SIUM`.escala_notas ON escala_notas.`_idfacultad` = 1
-    AND escala_notas.escala_nota = 114
+    AND escala_notas.escala_nota = 108 
     AND RTRIM(LTRIM(calificacion.calif)) = RTRIM(LTRIM(escala_notas.nota))
 SET mig_actas_examen_detalle.resultado = escala_notas.escala_nota_resultado,
 	mig_actas_examen_detalle.nota  = escala_notas.nota 

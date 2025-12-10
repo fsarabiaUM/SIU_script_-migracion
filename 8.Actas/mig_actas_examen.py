@@ -6,12 +6,12 @@ class MigradorActasExamen:
     def __init__(self):
         self.conexion = None
         self.facultades = {
-            'fceadm': {'procesar':True,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 115,'despues': 116},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
-            'fiadm': {'procesar':False,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 113,'despues': 114},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
-            'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 117},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
-            'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 120,'despues': 121},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
-            'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 122,'despues': 123},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
-            'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 119,'despues': 118},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
+            'fceadm': {'procesar':True,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 115,'despues': 116,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
+            'fiadm': {'procesar':False,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 ,'no_numerica':0},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
+            'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 117,'no_numerica':0},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
+            'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 120,'despues': 121,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
+            'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 122,'despues': 123,'no_numerica':0},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
+            'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 119,'despues': 118,'no_numerica':0},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
          }
         
 
@@ -139,7 +139,7 @@ class MigradorActasExamen:
           '0' as nro_acta, 
             (SELECT CONCAT(calificacion_raiz.libro , '_', facultad_raiz.Fac_Acron )) as nro_libro,
             1 as nro_tomo,
-            '20' as renglones_folio,
+            '25' as renglones_folio,
              (SELECT lectivo.lec_reducido FROM {schema}.lectivo WHERE lectivo.idlectivo = calificacion_raiz.Cal_Lec_ID_Ex) as anio_academico,
             CONCAT(
                 CONVERT(facultad_raiz.Fac_Acron USING latin1),
@@ -215,7 +215,7 @@ class MigradorActasExamen:
             calificacion_raiz.Cal_Lla_ID_Ex,
             calificacion_raiz.IDDocumento,
             calificacion_raiz.IDTipoDoc,
-            0 as renglon,
+            25 as renglon,
             COALESCE((SELECT id_siu FROM `SIU-SIUM`.documento WHERE documento.id_sium = calificacion_raiz.IDTipoDoc), -100) as idtipodocumento_siu,
             COALESCE((
                 SELECT carrera_siu FROM `SIU-SIUM`.propuesta WHERE LTRIM(RTRIM(codigo_plan_0)) = LTRIM(RTRIM(
@@ -311,8 +311,36 @@ class MigradorActasExamen:
             self.conexion.rollback()
             return False
       
+ 
+    def actualizar_escala_nota_no_numerica(self, facultad):
+        """Actualiza la escala de nota para calificaciones no numéricas (ej. 'AP')"""
+        config = self.facultades[facultad]
+        facultad_id = config['id']
+        escalas = config['escalas']
+
+
         
-         
+        try:
+            with self.conexion.cursor() as cursor:
+                # Consulta para actualizar los resultados a 'A' cuando se cumple la condición
+                update_query = """                                                                                │
+                   UPDATE `SIU-SIUM`.mig_actas_examen a                                                              │
+                    SET a.escala_nota = %s                                                                            │
+                    WHERE a._idfacultad = %s                                                                          │
+                   and a._nota = 'AP'                                                                                │
+                   """                     
+                cursor.execute(update_query, (escalas['no_numerica'], facultad_id))  
+                filas_afectadas = cursor.rowcount
+                    
+                print(f"Resultados de escalas no numericas para facultad {facultad}: {filas_afectadas} registros")
+                    
+                self.conexion.commit()
+                return True
+                
+        except Error as e:
+            print(f"Error al actualizar aprobados para {facultad}: {e}")
+            self.conexion.rollback()
+            return False    
 
 
     def actualizar_escala_notas(self, facultad):
@@ -649,6 +677,8 @@ class MigradorActasExamen:
                     self.actualizar_resultado_ausentes(self.facultades[facultad]['id'])
 
                     self.actualizar_aprobados(facultad)
+
+                    self.actualizar_escala_nota_no_numerica(facultad)
 
                     self.cargar_datos_detalle_completo(self.facultades[facultad]['id'])
 

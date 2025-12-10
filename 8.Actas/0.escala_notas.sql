@@ -22,38 +22,38 @@ CREATE TABLE if not exists `SIU-SIUM`.`escala_notas` (
 );
 
 INSERT INTO `SIU-SIUM`.escala_notas (escala_nota,nombre,descripcion,tipo,es_numerica,cantidad_decimales,separador_decimal,nota_inicial,nota_final,estado,escala_nota_2,nota,descripcion_2,concepto,resultado,valor_numerico,orden,escala_nota_resultado,`_idfacultad`) VALUES
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'0','CERO','101','R',NULL,6,'R',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'1','UNO','102','R',NULL,7,'R',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'10','DIEZ','111','A',NULL,16,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'10F','10 Felicitado','111','A',NULL,5,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'2','DOS','103','R',NULL,8,'R',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'3','TRES','104','R',NULL,9,'R',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'4','CUATRO','105','A',NULL,10,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'5','CINCO','106','A',NULL,11,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'6','SEIS','107','A',NULL,12,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'7','SIETE','108','A',NULL,13,'A',1);
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'0','CERO','101','R',NULL,6,'R',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'1','UNO','102','R',NULL,7,'R',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'10','DIEZ','111','A',NULL,16,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'10F','10 Felicitado','111','A',NULL,5,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'2','DOS','103','R',NULL,8,'R',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'3','TRES','104','R',NULL,9,'R',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'4','CUATRO','105','A',NULL,10,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'5','CINCO','106','A',NULL,11,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'6','SEIS','107','A',NULL,12,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'7','SIETE','108','A',NULL,13,'A',1);
 INSERT INTO `SIU-SIUM`.escala_notas (escala_nota,nombre,descripcion,tipo,es_numerica,cantidad_decimales,separador_decimal,nota_inicial,nota_final,estado,escala_nota_2,nota,descripcion_2,concepto,resultado,valor_numerico,orden,escala_nota_resultado,`_idfacultad`) VALUES
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'8','OCHO','109','A',NULL,14,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'9','NUEVE','110','A',NULL,15,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'AP','APROBADO','','A',NULL,4,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'APS','APROBADO - SOBRESALIENTE','','A',NULL,3,'A',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'AUS','AUSENTE','101','R',NULL,1,'U',1),
-	 (113,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',113,'EQV','EQUIVALENCIA','','A',NULL,2,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'0','CERO','101','R',NULL,4,'R',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'1','UNO','102','R',NULL,5,'R',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'10','DIEZ','111','A',NULL,14,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'10F','10 Felicitado','111','A',NULL,3,'A',1);
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'8','OCHO','109','A',NULL,14,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'9','NUEVE','110','A',NULL,15,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'AP','APROBADO','','A',NULL,4,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'APS','APROBADO - SOBRESALIENTE','','A',NULL,3,'A',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'AUS','AUSENTE','101','R',NULL,1,'U',1),
+	 (138,'FI-Escala Original','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',138,'EQV','EQUIVALENCIA','','A',NULL,2,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'0','CERO','101','R',NULL,4,'R',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'1','UNO','102','R',NULL,5,'R',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'10','DIEZ','111','A',NULL,14,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'10F','10 Felicitado','111','A',NULL,3,'A',1);
 INSERT INTO `SIU-SIUM`.escala_notas (escala_nota,nombre,descripcion,tipo,es_numerica,cantidad_decimales,separador_decimal,nota_inicial,nota_final,estado,escala_nota_2,nota,descripcion_2,concepto,resultado,valor_numerico,orden,escala_nota_resultado,`_idfacultad`) VALUES
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'2','DOS','103','R',NULL,6,'R',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'3','TRES','104','R',NULL,7,'R',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'4','CUATRO','105','A',NULL,8,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'5','CINCO','106','A',NULL,9,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'6','SEIS','107','A',NULL,10,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'7','SIETE','108','A',NULL,11,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'8','OCHO','109','A',NULL,12,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'9','NUEVE','110','A',NULL,13,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'AP','APROBADO','','A',NULL,2,'A',1),
-	 (114,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',114,'AUS','AUSENTE','101','R',NULL,1,'U',1);
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'2','DOS','103','R',NULL,6,'R',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'3','TRES','104','R',NULL,7,'R',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'4','CUATRO','105','A',NULL,8,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'5','CINCO','106','A',NULL,9,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'6','SEIS','107','A',NULL,10,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'7','SIETE','108','A',NULL,11,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'8','OCHO','109','A',NULL,12,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'9','NUEVE','110','A',NULL,13,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'AP','APROBADO','','A',NULL,2,'A',1),
+	 (108,'FI-Escala Setiembre','Escala desde 01/03/1960 hasta 14/09/2012','DISCRETA','N',0,'.','','','B',108,'AUS','AUSENTE','101','R',NULL,1,'U',1);
 INSERT INTO `SIU-SIUM`.escala_notas (escala_nota,nombre,descripcion,tipo,es_numerica,cantidad_decimales,separador_decimal,nota_inicial,nota_final,estado,escala_nota_2,nota,descripcion_2,concepto,resultado,valor_numerico,orden,escala_nota_resultado,`_idfacultad`) VALUES
 	 (115,'FCE-Escala Original','Escala desde 01/01/1960 hasta 29/10/2014','DISCRETA','N',0,'.','','','B',115,'0','CERO','101','R',0.00,1,'R',5),
 	 (115,'FCE-Escala Original','Escala desde 01/01/1960 hasta 29/10/2014','DISCRETA','N',0,'.','','','B',115,'1','UNO','102','R',1000.00,2,'R',5),

@@ -22,8 +22,8 @@ class MigradorEquivalencias:
                  'id': 1,
                  'escalas': {
                      'fecha_corte': '2012-09-14',
-                     'antes': 113,
-                     'despues': 114
+                     'antes': 138  ,
+                     'despues': 108 
                  },
                  'schema': 'fiadm',
                  'tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' ,

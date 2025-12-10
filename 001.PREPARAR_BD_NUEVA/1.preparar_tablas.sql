@@ -117,7 +117,7 @@ ALTER TABLE `SIU-SIUM`.SIUM_fceadm_calificacion ADD `inscripcion_plan` INT NULL;
 ALTER TABLE `SIU-SIUM`.SIUM_fceadm_calificacion ADD `inscripcion_carrera` INT NULL;
 ALTER TABLE `SIU-SIUM`.SIUM_fceadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
 
-ALTER TABLE `SIU-SIUM`. ADD `inscripcion_plan` INT NULL;
+ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion ADD `inscripcion_plan` INT NULL;
 ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion ADD `inscripcion_carrera` INT NULL;
 ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
 
@@ -167,7 +167,7 @@ ALTER TABLE SIU_FCJSADM.regularidad ADD `_idcarrera_inscripcion` INT NULL;
 ALTER TABLE SIU_FCJSADM.regularidad ADD `_geo_inscripcion` INT NULL;
 */
 
--- 
+-- Indices para Calificaciones
 ALTER TABLE `SIUM_fiadm_calificacion`
   ADD COLUMN `_id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY FIRST,
   ADD KEY `calif` (`calif`),
