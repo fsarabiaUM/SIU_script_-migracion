@@ -15,11 +15,11 @@ conexion = pymysql.connect(
 # Diccionario de facultades con sus códigos
 FACULTADES = {
     'fiadm': {'idfacultad':1,'migrar':False} ,
-    'fceadm': {'idfacultad':5,'migrar':True},
+    'fceadm': {'idfacultad':5,'migrar':False},
     'fcjsadm': {'idfacultad':3,'migrar':False},
     'fauadm': {'idfacultad':2,'migrar':False},
     'fcsadm': {'idfacultad':4,'migrar':False},
-    'fcmadm': {'idfacultad':14,'migrar':False}
+    'fcmadm': {'idfacultad':14,'migrar':True}
 }
 
 def limpiar_tabla_turnos(conexion,idfacultad,facultad):

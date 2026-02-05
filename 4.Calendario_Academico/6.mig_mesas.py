@@ -15,10 +15,10 @@ conexion = pymysql.connect(
 # Diccionario de facultades con sus códigos y parámetros para la escala
 FACULTADES = {
     'fiadm': {'procesar':False, 'nombre': 'Facultad de Ingeniería', 'id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108},
-    'fceadm': {'procesar': True, 'nombre': 'Facultad de Ciencias Económicas', 'id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 115, 'escala_despues': 116},
+    'fceadm': {'procesar': False, 'nombre': 'Facultad de Ciencias Económicas', 'id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 115, 'escala_despues': 116},
     'fcjsadm': {'procesar':False, 'nombre': 'Facultad de Ciencias Jurídicas y Sociales', 'id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 119, 'escala_despues': 118},
     'fauadm': {'procesar':False, 'nombre': 'Facultad de Arquitectura y Urbanismo', 'id': 2, 'escala_unica': 117},
-    'fcmadm': {'procesar':False, 'nombre': 'Facultad de Ciencias Médicas', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 120, 'escala_despues': 121},
+    'fcmadm': {'procesar':True, 'nombre': 'Facultad de Ciencias Médicas', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 120, 'escala_despues': 121},
     'fcsadm': {'procesar':False, 'nombre': 'Facultad de Ciencias de la Salud', 'id': 4, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 122, 'escala_despues': 123}
 }
 

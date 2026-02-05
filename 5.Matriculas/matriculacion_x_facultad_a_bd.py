@@ -10,10 +10,10 @@ from datetime import datetime
 
 FACULTADES = {
     'fiadm': {'procesar':False, 'db': 'fiadm', 'id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108 },
-    'fceadm': {'procesar': True, 'db': 'fceadm', 'id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 115, 'escala_despues': 116},
+    'fceadm': {'procesar': False, 'db': 'fceadm', 'id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 115, 'escala_despues': 116},
     'fcjsadm': {'procesar':False, 'db': 'fcjsadm', 'id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 119, 'escala_despues': 118},
     'fauadm': {'procesar':False, 'db': 'fauadm', 'id': 2, 'escala_unica': 117},
-    'fcmadm': {'procesar':False, 'db': 'fcmadm', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 120, 'escala_despues': 121},
+    'fcmadm': {'procesar':True, 'db': 'fcmadm', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 120, 'escala_despues': 121},
     'fcsadm': {'procesar':False, 'db': 'fcsadm', 'id': 4, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 122, 'escala_despues': 123}
 }
 
@@ -221,7 +221,8 @@ def buscarDatosEgresados(conexion,idfacultad,dbFacultad):
                         LIMIT 1
                     ),
                     a.egre_fecha_egreso = s.Tit_Fecha_Ultima,
-                    a.egre_nro_expediente = s.Tit_Ministerio
+                    a.egre_nro_expediente = s.Tit_Ministerio,
+                    a.calidad = 'P'
                 WHERE a._idfacultad = {idfacultad};
             """
         

@@ -6,81 +6,30 @@ class MigradorEquivalencias:
     def __init__(self):
         self.conexion = None
         self.facultades = {
-              'fceadm': {
-                  'id': 5,
-                  'sigla':'FCE',
-                  'escalas': {
-                      'fecha_corte': '2014-10-29',
-                      'antes': 115,
-                      'despues': 116
-                  },
-                  'schema': 'fceadm',
-                  'tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion',
-                  'tabla_regularidad': '`SIU-SIUM`.SIUM_fceadm_regularidad',
-                  'para_migrar': True 
+                'fceadm': {'id': 5,'sigla':'FCE','escalas': {'fecha_corte': '2014-10-29','antes': 115,'despues': 116},
+                  'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion','tabla_regularidad': '`SIU-SIUM`.SIUM_fceadm_regularidad',
+                  'para_migrar': False 
               },
-             'fiadm': {
-                 'id': 1,
-                'sigla':'FI',
-                 'escalas': {
-                     'fecha_corte': '2012-09-14',
-                     'antes': 138  ,
-                     'despues': 108 
-                 },
-                 'schema': 'fiadm',
-                 'tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' ,
-                 'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad',
+             'fiadm': {'id': 1,'sigla':'FI','escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 },
+                 'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad',
                   'para_migrar': False 
              }
               ,
-              'fauadm': {
-                  'id': 2,
-                   'sigla':'FAUD',
-                  'escalas': {
-                      'valor_unico': 117
-                  },
-                  'schema': 'fauadm',
-                  'tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' ,
-                  'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad',
+              'fauadm': {'id': 2,'sigla':'FAUD','escalas': {'valor_unico': 117},'schema': 'fauadm',
+                  'tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad',
                   'para_migrar': False 
               },
-              'fcmadm': {
-                  'id': 14,
-                   'sigla':'FCM',
-                  'escalas': {
-                      'fecha_corte': '2012-03-31',
-                      'antes': 120,
-                      'despues': 121
-                  },
-                  'schema': 'fcmadm',
-                  'tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' ,
-                  'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad',
-                  'para_migrar': False 
+              'fcmadm': {'id': 14,'sigla':'FCM','escalas': {'fecha_corte': '2012-03-31','antes': 120,'despues': 121},
+                  'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad',
+                  'para_migrar': True 
               },
              'fcsadm': {
-                 'id': 4,
-                  'sigla':'FCS',
-                 'escalas': {
-                     'fecha_corte': '2012-03-31',
-                     'antes': 122,
-                     'despues': 123
-                 },
-                 'schema': 'fcsadm',
-                 'tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' ,
-                 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad',
+                 'id': 4,'sigla':'FCS','escalas': {'fecha_corte': '2012-03-31','antes': 122,'despues': 123},
+                 'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad',
                   'para_migrar': False 
              },
-              'fcjsadm': {
-                  'id': 3,
-                   'sigla':'FCJS',
-                  'escalas': {
-                      'fecha_corte': '2014-10-31',
-                      'antes': 119,
-                      'despues': 118
-                  },
-                  'schema': 'fcjsadm',
-                  'tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion',
-                  'tabla_regularidad': '`SIU-SIUM`.SIUM_fcjsadm_regularidad',
+              'fcjsadm': {'id': 3,'sigla':'FCJS','escalas': {'fecha_corte': '2014-10-31','antes': 119,'despues': 118},
+                  'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion','tabla_regularidad': '`SIU-SIUM`.SIUM_fcjsadm_regularidad',
                   'para_migrar': False    
               }
         }
@@ -267,7 +216,7 @@ calificacion_raiz.fecha as fecha_tramite,
 '4' as documento_tipo,
 NULL as institucion,  
 
-NULL as responsable_academica,  
+calificacion_raiz.automatica as responsable_academica,  
 null as convenio,
 null as propuesta_origen,
 null as plan_origen,

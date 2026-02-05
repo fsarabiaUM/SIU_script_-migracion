@@ -348,7 +348,7 @@ def consultar_insertar(conexion, idfacultad, dbfacultad):
                     INNER JOIN {dbfacultad}.persona ON inscripcion.IDDocumento = persona.IDDocumento AND inscripcion.IDTipoDoc = persona.IDTipoDoc
                     LEFT JOIN `SIU-SIUM`.documento doc ON persona.IDTipoDoc = doc.id_sium       
                     WHERE
-                    inscripcion.IDLectivo in (36,35,34,33,32,31,30,29,28,27,26,25)
+                    inscripcion.IDLectivo in (36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11)
                     AND inscripcion.idfacultad = (SELECT idfacultad FROM {dbfacultad}.facultad LIMIT 1)
                       order by inscripcion.IDLectivo  desc  
                     ) as tabla_persona

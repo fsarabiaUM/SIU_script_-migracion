@@ -1,4 +1,4 @@
---  Cargamos equivalencias que deberian ser equibalencias
+--  Cargamos equivalencias que deberian ser equivalencias
  
  -- FI
  UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion AS a

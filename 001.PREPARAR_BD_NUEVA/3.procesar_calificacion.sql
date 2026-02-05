@@ -8,13 +8,23 @@ and Cal_Equivalencia  = 1
 and Cal_Pase  = 0
 
 
-update `SIU-SIUM`.SIUM_fceadm_calificacion  set
-inscripcion_carrera  = null,
-inscripcion_plan  = null,
-inscripcion_idlectivo  = null
-where IDFacultad  = 5
-and Cal_Equivalencia  = 1
-and Cal_Pase  = 0
+  update `SIU-SIUM`.SIUM_fceadm_calificacion  set
+  inscripcion_carrera  = null,
+  inscripcion_plan  = null,
+  inscripcion_idlectivo  = null
+  where IDFacultad  = 5
+  and Cal_Equivalencia  = 1
+  and Cal_Pase  = 0
+
+
+
+  update `SIU-SIUM`.SIUM_fcmadm_calificacion  set
+  inscripcion_carrera  = null,
+  inscripcion_plan  = null,
+  inscripcion_idlectivo  = null
+  where IDFacultad  = 14
+  and Cal_Equivalencia  = 1
+  and Cal_Pase  = 0
 
 
 
@@ -27,12 +37,19 @@ where IDFacultad  = 1
 and Cal_Equivalencia  = 0 and Cal_Pase  = 0
 and Cal_Lec_ID_Ex  = 0
 
-update  `SIU-SIUM`.SIUM_fceadm_calificacion set
-Cal_Equivalencia  = 1
-where IDFacultad  = 5
-and Cal_Equivalencia  = 0 and Cal_Pase  = 0
-and Cal_Lec_ID_Ex  = 0
+  update  `SIU-SIUM`.SIUM_fceadm_calificacion set
+  Cal_Equivalencia  = 1
+  where IDFacultad  = 5
+  and Cal_Equivalencia  = 0 and Cal_Pase  = 0
+  and Cal_Lec_ID_Ex  = 0
 
+  update  `SIU-SIUM`.SIUM_fcmadm_calificacion set
+  Cal_Equivalencia  = 1
+  where IDFacultad  = 14
+  and Cal_Equivalencia  = 0 and Cal_Pase  = 0
+  and Cal_Lec_ID_Ex  = 0
+
+-- ---------------------------------------------------------------------------------------------------
 
 -- 1. Actualización para FIADM
 UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion c
@@ -65,115 +82,241 @@ SET
       AND i1.Ins_Pla_ID != 0
       AND i1.Ins_Car_ID != 0
     )       
- 
-UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion AS a
-SET 
-    inscripcion_idlectivo = (
-        SELECT x.IDLectivo 
-        FROM fiadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha >= a.fecha 
-        ORDER BY x.Fecha 
-        LIMIT 1
-    ),
-    inscripcion_carrera = (
-        SELECT x.Ins_Car_ID 
-        FROM fiadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha >= a.fecha 
-        ORDER BY x.Fecha 
-        LIMIT 1
-    ),
-    inscripcion_plan = (
-        SELECT x.Ins_Pla_ID 
-        FROM fiadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha >= a.fecha 
-        ORDER BY x.Fecha 
-        LIMIT 1
-    )
-WHERE a.Cal_Equivalencia = 1
-  AND a.Cal_Pase = 0
-  AND a.fecha > '1999-12-31'
-  AND EXISTS (
-    SELECT 1 
-    FROM fiadm.inscripcion x 
-    WHERE x.IDFacultad = a.IDFacultad 
-      AND x.Ins_Pla_ID = a.IDPlan 
-      AND x.IDDocumento = a.IDDocumento 
-      AND x.IDTipoDoc = a.IDTipoDoc 
-      AND x.Fecha >= a.fecha
-  );
- 
-UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion AS a
-SET 
-    inscripcion_idlectivo = (
-        SELECT x.IDLectivo 
-        FROM fiadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha <= a.fecha 
-        ORDER BY x.Fecha  desc
-        LIMIT 1
-    ),
-    inscripcion_carrera = (
-        SELECT x.Ins_Car_ID 
-        FROM fiadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha <= a.fecha 
-        ORDER BY x.Fecha desc
-        LIMIT 1
-    ),
-    inscripcion_plan = (
-        SELECT x.Ins_Pla_ID 
-        FROM fiadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha <= a.fecha 
-        ORDER BY x.Fecha desc
-        LIMIT 1
-    )
-WHERE a.Cal_Equivalencia = 1
-  AND a.Cal_Pase = 0
-  AND a.fecha > '1999-12-31'
-  and a.inscripcion_carrera  is null
-  AND EXISTS (
-    SELECT 1 
-    FROM fiadm.inscripcion x 
-    WHERE x.IDFacultad = a.IDFacultad 
-      AND x.Ins_Pla_ID = a.IDPlan 
-      AND x.IDDocumento = a.IDDocumento 
-      AND x.IDTipoDoc = a.IDTipoDoc 
-      AND x.Fecha <= a.fecha
-  );
-
-
--- ---------------------------------------------------------------------------------------------------
+  
+  UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion AS a
+  SET 
+      inscripcion_idlectivo = (
+          SELECT x.IDLectivo 
+          FROM fiadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      ),
+      inscripcion_carrera = (
+          SELECT x.Ins_Car_ID 
+          FROM fiadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      ),
+      inscripcion_plan = (
+          SELECT x.Ins_Pla_ID 
+          FROM fiadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      )
+  WHERE a.Cal_Equivalencia = 1
+    AND a.Cal_Pase = 0
+    AND a.fecha > '1999-12-31'
+    AND EXISTS (
+      SELECT 1 
+      FROM fiadm.inscripcion x 
+      WHERE x.IDFacultad = a.IDFacultad 
+        AND x.Ins_Pla_ID = a.IDPlan 
+        AND x.IDDocumento = a.IDDocumento 
+        AND x.IDTipoDoc = a.IDTipoDoc 
+        AND x.Fecha >= a.fecha
+    );
+  
+  UPDATE `SIU-SIUM`.SIUM_fiadm_calificacion AS a
+  SET 
+      inscripcion_idlectivo = (
+          SELECT x.IDLectivo 
+          FROM fiadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha  desc
+          LIMIT 1
+      ),
+      inscripcion_carrera = (
+          SELECT x.Ins_Car_ID 
+          FROM fiadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha desc
+          LIMIT 1
+      ),
+      inscripcion_plan = (
+          SELECT x.Ins_Pla_ID 
+          FROM fiadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha desc
+          LIMIT 1
+      )
+  WHERE a.Cal_Equivalencia = 1
+    AND a.Cal_Pase = 0
+    AND a.fecha > '1999-12-31'
+    and a.inscripcion_carrera  is null
+    AND EXISTS (
+      SELECT 1 
+      FROM fiadm.inscripcion x 
+      WHERE x.IDFacultad = a.IDFacultad 
+        AND x.Ins_Pla_ID = a.IDPlan 
+        AND x.IDDocumento = a.IDDocumento 
+        AND x.IDTipoDoc = a.IDTipoDoc 
+        AND x.Fecha <= a.fecha
+    );
 
 
 
--- 2. Actualización para FCEADM
-UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion c
+
+  -- 2. Actualización para FCEADM
+  UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion c
+  SET 
+    c.inscripcion_plan = (
+      SELECT i1.Ins_Pla_ID
+      FROM fceadm.inscripcion i1
+      WHERE i1.IDDocumento = c.IDDocumento
+        AND i1.IDTipoDoc = c.IDTipoDoc
+        and i1.idlectivo = c.Cal_Lec_ID_Ex
+        AND i1.Ins_Pla_ID != 0
+        AND i1.Ins_Car_ID != 0
+      )       
+    ,
+    c.inscripcion_carrera = (
+      SELECT i1.Ins_Car_ID
+      FROM fceadm.inscripcion i1
+      WHERE i1.IDDocumento = c.IDDocumento
+        AND i1.IDTipoDoc = c.IDTipoDoc
+        and i1.idlectivo = c.Cal_Lec_ID_Ex
+        AND i1.Ins_Pla_ID != 0
+        AND i1.Ins_Car_ID != 0
+      )       ,
+    c.inscripcion_idlectivo = (
+      SELECT i1.IDLectivo
+        FROM fceadm.inscripcion i1
+        WHERE i1.IDDocumento = c.IDDocumento
+        AND i1.IDTipoDoc = c.IDTipoDoc
+        and i1.idlectivo = c.Cal_Lec_ID_Ex
+        AND i1.Ins_Pla_ID != 0
+        AND i1.Ins_Car_ID != 0
+      )       
+  
+  UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
+  SET 
+      inscripcion_idlectivo = (
+          SELECT x.IDLectivo 
+          FROM fceadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      ),
+      inscripcion_carrera = (
+          SELECT x.Ins_Car_ID 
+          FROM fceadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      ),
+      inscripcion_plan = (
+          SELECT x.Ins_Pla_ID 
+          FROM fceadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      )
+  WHERE a.Cal_Equivalencia = 1
+    AND a.Cal_Pase = 0
+    AND a.fecha > '1999-12-31'
+    AND EXISTS (
+      SELECT 1 
+      FROM fceadm.inscripcion x 
+      WHERE x.IDFacultad = a.IDFacultad 
+        AND x.Ins_Pla_ID = a.IDPlan 
+        AND x.IDDocumento = a.IDDocumento 
+        AND x.IDTipoDoc = a.IDTipoDoc 
+        AND x.Fecha >= a.fecha
+    );
+  
+  UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
+  SET 
+      inscripcion_idlectivo = (
+          SELECT x.IDLectivo 
+          FROM fceadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha  desc
+          LIMIT 1
+      ),
+      inscripcion_carrera = (
+          SELECT x.Ins_Car_ID 
+          FROM fceadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha desc
+          LIMIT 1
+      ),
+      inscripcion_plan = (
+          SELECT x.Ins_Pla_ID 
+          FROM fceadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha desc
+          LIMIT 1
+      )
+  WHERE a.Cal_Equivalencia = 1
+    AND a.Cal_Pase = 0
+    AND a.fecha > '1999-12-31'
+    and a.inscripcion_carrera  is null
+    AND EXISTS (
+      SELECT 1 
+      FROM fceadm.inscripcion x 
+      WHERE x.IDFacultad = a.IDFacultad 
+        AND x.Ins_Pla_ID = a.IDPlan 
+        AND x.IDDocumento = a.IDDocumento 
+        AND x.IDTipoDoc = a.IDTipoDoc 
+        AND x.Fecha <= a.fecha
+    );
+  -- 3. Actualización para FCMADM
+  UPDATE `SIU-SIUM`.SIUM_fcmadm_calificacion c
 SET 
   c.inscripcion_plan = (
     SELECT i1.Ins_Pla_ID
-    FROM fceadm.inscripcion i1
+    FROM fcmadm.inscripcion i1
     WHERE i1.IDDocumento = c.IDDocumento
       AND i1.IDTipoDoc = c.IDTipoDoc
       and i1.idlectivo = c.Cal_Lec_ID_Ex
@@ -183,7 +326,7 @@ SET
   ,
   c.inscripcion_carrera = (
     SELECT i1.Ins_Car_ID
-    FROM fceadm.inscripcion i1
+    FROM fcmadm.inscripcion i1
     WHERE i1.IDDocumento = c.IDDocumento
       AND i1.IDTipoDoc = c.IDTipoDoc
       and i1.idlectivo = c.Cal_Lec_ID_Ex
@@ -192,114 +335,116 @@ SET
     )       ,
   c.inscripcion_idlectivo = (
     SELECT i1.IDLectivo
-      FROM fceadm.inscripcion i1
+      FROM fcmadm.inscripcion i1
       WHERE i1.IDDocumento = c.IDDocumento
       AND i1.IDTipoDoc = c.IDTipoDoc
       and i1.idlectivo = c.Cal_Lec_ID_Ex
       AND i1.Ins_Pla_ID != 0
       AND i1.Ins_Car_ID != 0
     )       
- 
-UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
-SET 
-    inscripcion_idlectivo = (
-        SELECT x.IDLectivo 
-        FROM fceadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha >= a.fecha 
-        ORDER BY x.Fecha 
-        LIMIT 1
-    ),
-    inscripcion_carrera = (
-        SELECT x.Ins_Car_ID 
-        FROM fceadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha >= a.fecha 
-        ORDER BY x.Fecha 
-        LIMIT 1
-    ),
-    inscripcion_plan = (
-        SELECT x.Ins_Pla_ID 
-        FROM fceadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha >= a.fecha 
-        ORDER BY x.Fecha 
-        LIMIT 1
-    )
-WHERE a.Cal_Equivalencia = 1
-  AND a.Cal_Pase = 0
-  AND a.fecha > '1999-12-31'
-  AND EXISTS (
-    SELECT 1 
-    FROM fceadm.inscripcion x 
-    WHERE x.IDFacultad = a.IDFacultad 
-      AND x.Ins_Pla_ID = a.IDPlan 
-      AND x.IDDocumento = a.IDDocumento 
-      AND x.IDTipoDoc = a.IDTipoDoc 
-      AND x.Fecha >= a.fecha
-  );
- 
-UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
-SET 
-    inscripcion_idlectivo = (
-        SELECT x.IDLectivo 
-        FROM fceadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha <= a.fecha 
-        ORDER BY x.Fecha  desc
-        LIMIT 1
-    ),
-    inscripcion_carrera = (
-        SELECT x.Ins_Car_ID 
-        FROM fceadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha <= a.fecha 
-        ORDER BY x.Fecha desc
-        LIMIT 1
-    ),
-    inscripcion_plan = (
-        SELECT x.Ins_Pla_ID 
-        FROM fceadm.inscripcion x 
-        WHERE x.IDFacultad = a.IDFacultad 
-          AND x.Ins_Pla_ID = a.IDPlan 
-          AND x.IDDocumento = a.IDDocumento 
-          AND x.IDTipoDoc = a.IDTipoDoc 
-          AND x.Fecha <= a.fecha 
-        ORDER BY x.Fecha desc
-        LIMIT 1
-    )
-WHERE a.Cal_Equivalencia = 1
-  AND a.Cal_Pase = 0
-  AND a.fecha > '1999-12-31'
-  and a.inscripcion_carrera  is null
-  AND EXISTS (
-    SELECT 1 
-    FROM fceadm.inscripcion x 
-    WHERE x.IDFacultad = a.IDFacultad 
-      AND x.Ins_Pla_ID = a.IDPlan 
-      AND x.IDDocumento = a.IDDocumento 
-      AND x.IDTipoDoc = a.IDTipoDoc 
-      AND x.Fecha <= a.fecha
-  );
+  
+  UPDATE `SIU-SIUM`.SIUM_fcmadm_calificacion AS a
+  SET 
+      inscripcion_idlectivo = (
+          SELECT x.IDLectivo 
+          FROM fcmadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      ),
+      inscripcion_carrera = (
+          SELECT x.Ins_Car_ID 
+          FROM fcmadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      ),
+      inscripcion_plan = (
+          SELECT x.Ins_Pla_ID 
+          FROM fcmadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha >= a.fecha 
+          ORDER BY x.Fecha 
+          LIMIT 1
+      )
+  WHERE a.Cal_Equivalencia = 1
+    AND a.Cal_Pase = 0
+    AND a.fecha > '1999-12-31'
+    AND EXISTS (
+      SELECT 1 
+      FROM fcmadm.inscripcion x 
+      WHERE x.IDFacultad = a.IDFacultad 
+        AND x.Ins_Pla_ID = a.IDPlan 
+        AND x.IDDocumento = a.IDDocumento 
+        AND x.IDTipoDoc = a.IDTipoDoc 
+        AND x.Fecha >= a.fecha
+    );
+  
+  UPDATE `SIU-SIUM`.SIUM_fcmadm_calificacion AS a
+  SET 
+      inscripcion_idlectivo = (
+          SELECT x.IDLectivo 
+          FROM fcmadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha  desc
+          LIMIT 1
+      ),
+      inscripcion_carrera = (
+          SELECT x.Ins_Car_ID 
+          FROM fcmadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha desc
+          LIMIT 1
+      ),
+      inscripcion_plan = (
+          SELECT x.Ins_Pla_ID 
+          FROM fcmadm.inscripcion x 
+          WHERE x.IDFacultad = a.IDFacultad 
+            AND x.Ins_Pla_ID = a.IDPlan 
+            AND x.IDDocumento = a.IDDocumento 
+            AND x.IDTipoDoc = a.IDTipoDoc 
+            AND x.Fecha <= a.fecha 
+          ORDER BY x.Fecha desc
+          LIMIT 1
+      )
+  WHERE a.Cal_Equivalencia = 1
+    AND a.Cal_Pase = 0
+    AND a.fecha > '1999-12-31'
+    and a.inscripcion_carrera  is null
+    AND EXISTS (
+      SELECT 1 
+      FROM fcmadm.inscripcion x 
+      WHERE x.IDFacultad = a.IDFacultad 
+        AND x.Ins_Pla_ID = a.IDPlan 
+        AND x.IDDocumento = a.IDDocumento 
+        AND x.IDTipoDoc = a.IDTipoDoc 
+        AND x.Fecha <= a.fecha
+    );
+
 
 
 
 --nuevo cambio hay que hacer siempre !!!
+-- FCE
 UPDATE `SIU-SIUM`.SIUM_fceadm_calificacion AS a
 SET 
     inscripcion_idlectivo = (
@@ -394,6 +539,101 @@ WHERE   a.Cal_Pase = 1 and a.inscripcion_carrera is null and a.inscripcion_idlec
       AND x.Fecha <= a.fecha
   );
 
+
+-- FCM
+UPDATE `SIU-SIUM`.SIUM_fcmadm_calificacion AS a
+SET 
+    inscripcion_idlectivo = (
+        SELECT x.IDLectivo 
+        FROM fcmadm.inscripcion x 
+        WHERE x.IDFacultad = a.IDFacultad 
+          AND x.Ins_Pla_ID = a.IDPlan 
+          AND x.IDDocumento = a.IDDocumento 
+          AND x.IDTipoDoc = a.IDTipoDoc 
+          AND x.Fecha >= a.fecha 
+        ORDER BY x.Fecha 
+        LIMIT 1
+    ),
+    inscripcion_carrera = (
+        SELECT x.Ins_Car_ID 
+        FROM fcmadm.inscripcion x 
+        WHERE x.IDFacultad = a.IDFacultad 
+          AND x.Ins_Pla_ID = a.IDPlan 
+          AND x.IDDocumento = a.IDDocumento 
+          AND x.IDTipoDoc = a.IDTipoDoc 
+          AND x.Fecha >= a.fecha 
+        ORDER BY x.Fecha 
+        LIMIT 1
+    ),
+    inscripcion_plan = (
+        SELECT x.Ins_Pla_ID 
+        FROM fcmadm.inscripcion x 
+        WHERE x.IDFacultad = a.IDFacultad 
+          AND x.Ins_Pla_ID = a.IDPlan 
+          AND x.IDDocumento = a.IDDocumento 
+          AND x.IDTipoDoc = a.IDTipoDoc 
+          AND x.Fecha >= a.fecha 
+        ORDER BY x.Fecha 
+        LIMIT 1
+    )
+WHERE   a.Cal_Pase = 1 and a.inscripcion_carrera is null and a.inscripcion_idlectivo  is null and a.inscripcion_plan  is null
+  AND a.fecha > '1999-12-31'
+  AND EXISTS (
+    SELECT 1 
+    FROM fcmadm.inscripcion x 
+    WHERE x.IDFacultad = a.IDFacultad 
+      AND x.Ins_Pla_ID = a.IDPlan 
+      AND x.IDDocumento = a.IDDocumento 
+      AND x.IDTipoDoc = a.IDTipoDoc 
+      AND x.Fecha >= a.fecha
+  );
+ 
+UPDATE `SIU-SIUM`.SIUM_fcmadm_calificacion AS a
+SET 
+    inscripcion_idlectivo = (
+        SELECT x.IDLectivo 
+        FROM fcmadm.inscripcion x 
+        WHERE x.IDFacultad = a.IDFacultad 
+          AND x.Ins_Pla_ID = a.IDPlan 
+          AND x.IDDocumento = a.IDDocumento 
+          AND x.IDTipoDoc = a.IDTipoDoc 
+          AND x.Fecha <= a.fecha 
+        ORDER BY x.Fecha  desc
+        LIMIT 1
+    ),
+    inscripcion_carrera = (
+        SELECT x.Ins_Car_ID 
+        FROM fcmadm.inscripcion x 
+        WHERE x.IDFacultad = a.IDFacultad 
+          AND x.Ins_Pla_ID = a.IDPlan 
+          AND x.IDDocumento = a.IDDocumento 
+          AND x.IDTipoDoc = a.IDTipoDoc 
+          AND x.Fecha <= a.fecha 
+        ORDER BY x.Fecha desc
+        LIMIT 1
+    ),
+    inscripcion_plan = (
+        SELECT x.Ins_Pla_ID 
+        FROM fcmadm.inscripcion x 
+        WHERE x.IDFacultad = a.IDFacultad 
+          AND x.Ins_Pla_ID = a.IDPlan 
+          AND x.IDDocumento = a.IDDocumento 
+          AND x.IDTipoDoc = a.IDTipoDoc 
+          AND x.Fecha <= a.fecha 
+        ORDER BY x.Fecha desc
+        LIMIT 1
+    )
+WHERE   a.Cal_Pase = 1 and a.inscripcion_carrera is null and a.inscripcion_idlectivo  is null and a.inscripcion_plan  is null
+  AND a.fecha > '1999-12-31'
+   AND EXISTS (
+    SELECT 1 
+    FROM fcmadm.inscripcion x 
+    WHERE x.IDFacultad = a.IDFacultad 
+      AND x.Ins_Pla_ID = a.IDPlan 
+      AND x.IDDocumento = a.IDDocumento 
+      AND x.IDTipoDoc = a.IDTipoDoc 
+      AND x.Fecha <= a.fecha
+  );
 
 
 
@@ -671,7 +911,7 @@ SET
     ORDER BY i.IDLectivo DESC, i.Fecha DESC
     LIMIT 1
   )
-WHERE  YEAR(c.fecha) >= 2014;
+ 
 
 
 

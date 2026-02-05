@@ -13,14 +13,17 @@ conexion = pymysql.connect(
 )
 
 # Diccionario de facultades con sus IDs correspondientes
+# FACULTADES = { 
+#     'fceadm': 5,
+#     'fcjsadm': 3,
+#     'fcmadm': 14,
+#     'fauadm': 2,
+#     'fcsadm': 4,
+#     'fiadm': 1
+# }
 FACULTADES = { 
-    'fceadm': 5,
-    'fcjsadm': 3,
-    'fcmadm': 14,
-    'fauadm': 2,
-    'fcsadm': 4,
-    'fiadm': 1
-}
+     'fcmadm': 14
+ }
 
 def limpiar_tabla_insc_cursada(conexion,facultad_id):
     """Vacía la tabla mig_insc_cursada antes de insertar nuevos datos"""
