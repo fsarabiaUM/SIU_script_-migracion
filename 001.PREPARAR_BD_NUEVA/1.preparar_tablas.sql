@@ -27,29 +27,29 @@ create table `SIU-SIUM`.SIUM_fcsadm_calificacion select * from fcsadm.calificaci
 /* CUANDO YA EXISTEN LOS DATOS */
 
 
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fiadm_regularidad;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fiadm_inscripcion;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fiadm_calificacion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fiadm_regularidad;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fiadm_inscripcion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fiadm_calificacion;
 
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fceadm_regularidad;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fceadm_inscripcion;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fceadm_calificacion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fceadm_regularidad;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fceadm_inscripcion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fceadm_calificacion;
 
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcjsadm_regularidad;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcjsadm_inscripcion;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcjsadm_regularidad;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcjsadm_inscripcion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion;
 
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fauadm_regularidad;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fauadm_inscripcion;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fauadm_calificacion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fauadm_regularidad;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fauadm_inscripcion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fauadm_calificacion;
 
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcmadm_regularidad;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcmadm_inscripcion;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcmadm_calificacion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcmadm_regularidad;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcmadm_inscripcion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcmadm_calificacion;
 
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcsadm_inscripcion;
-TRUNCATE TABLE `SIU-SIUM`.SIUM_fcsadm_calificacion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcsadm_inscripcion;
+-- TRUNCATE TABLE `SIU-SIUM`.SIUM_fcsadm_calificacion;
 
 
 /* CUANDO YA EXISTEN LOS DATOS */

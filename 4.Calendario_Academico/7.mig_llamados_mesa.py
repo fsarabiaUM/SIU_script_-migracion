@@ -81,7 +81,7 @@ def insertar_datos_llamados_mesa(conexion):
     #     'fcmadm': 14
     # }
     FACULTADES = {
-           'fcmadm': 14
+           'fcsadm': 4 
     }
 
     try:

@@ -6,12 +6,12 @@ class MigradorActasExamen:
     def __init__(self):
         self.conexion = None
         self.facultades = {
-            'fceadm': {'procesar':False,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 115,'despues': 116,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
+            'fceadm': {'procesar':False,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
             'fiadm': {'procesar':False,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 ,'no_numerica':0},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
-            'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 117,'no_numerica':0},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
-            'fcmadm': {'procesar':True,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 120,'despues': 121,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
-            'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 122,'despues': 123,'no_numerica':0},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
-            'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 119,'despues': 118,'no_numerica':0},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
+            'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 108,'no_numerica':0},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
+            'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
+            'fcsadm': {'procesar':True,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
+            'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 138,'despues': 118,'no_numerica':0},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
          }
         
 
@@ -46,11 +46,11 @@ class MigradorActasExamen:
                         anio_academico,
                         fecha,
                         _geo_id,
-                        actividad_codigo,
+                        actividad_codigo,_libro,
                         ({valor_inicial} + (@rownum := @rownum + 1) - 1) AS group_number
                     FROM 
                         (
-                            SELECT DISTINCT anio_academico, fecha, _geo_id, actividad_codigo
+                            SELECT DISTINCT anio_academico, fecha, _geo_id, actividad_codigo,_libro
                             FROM `SIU-SIUM`.mig_actas_examen
                             WHERE nro_acta = '0'
                             AND (_cal_equivalencia = 0)
@@ -62,7 +62,8 @@ class MigradorActasExamen:
                     a.anio_academico = g.anio_academico AND 
                     a.fecha = g.fecha AND 
                     a._geo_id = g._geo_id AND 
-                    a.actividad_codigo = g.actividad_codigo
+                    a.actividad_codigo = g.actividad_codigo and 
+                     a._libro = g._libro
                 SET 
                     a.nro_acta = g.group_number
                 WHERE 
@@ -70,7 +71,7 @@ class MigradorActasExamen:
                     AND (_cal_equivalencia = 0)
                     AND a._idfacultad = {facultad_id}
                 """
-                
+
                 cursor.execute(update_query)
                 print(f"Números de acta asignados para {facultad} (ID: {facultad_id}) "
                     f"con valor inicial: {valor_inicial}")
@@ -286,19 +287,19 @@ class MigradorActasExamen:
             with self.conexion.cursor() as cursor:
                 # Consulta para actualizar los resultados a 'A' cuando se cumple la condición
                 update_query = f"""
-                UPDATE `SIU-SIUM`.mig_actas_examen a
-                INNER JOIN {schema}.calificacion c ON a._calificacion_id = c.id 
+                UPDATE `SIU-SIUM`.mig_actas_examen 
+                INNER JOIN {schema}.calificacion c ON mig_actas_examen._calificacion_id = c.id 
                 INNER JOIN {schema}.escala e ON e.Esc_Fac_ID = c.IDFacultad 
                     AND c.fecha BETWEEN e.Esc_Desde AND e.Esc_Hasta
                 INNER JOIN {schema}.escalanota en ON e.Esc_Fac_ID = en.ENo_Fac_ID 
                     AND e.Esc_ID = en.ENo_Esc_ID 
                     AND en.ENo_Calif = c.calif
-                SET a._resultado = 'A'
-                WHERE a._idfacultad = %s
+                SET mig_actas_examen._resultado = 'A'
+                WHERE mig_actas_examen._idfacultad = {facultad_id}
                     AND en.ENo_EMa_ID = 1
                 """
                 
-                cursor.execute(update_query, (facultad_id,))
+                cursor.execute(update_query )
                 filas_afectadas = cursor.rowcount
                 
                 print(f"Resultados actualizados a 'A' para facultad {facultad}: {filas_afectadas} registros")
@@ -308,6 +309,7 @@ class MigradorActasExamen:
                 
         except Error as e:
             print(f"Error al actualizar aprobados para {facultad}: {e}")
+            print(update_query)
             self.conexion.rollback()
             return False
       
@@ -323,11 +325,11 @@ class MigradorActasExamen:
         try:
             with self.conexion.cursor() as cursor:
                 # Consulta para actualizar los resultados a 'A' cuando se cumple la condición
-                update_query = """                                                                                │
-                   UPDATE `SIU-SIUM`.mig_actas_examen a                                                              │
-                    SET a.escala_nota = %s                                                                            │
-                    WHERE a._idfacultad = %s                                                                          │
-                   and a._nota = 'AP'                                                                                │
+                update_query = """                                                                                
+                   UPDATE `SIU-SIUM`.mig_actas_examen                                                             
+                    SET escala_nota = %s                                                                            
+                    WHERE _idfacultad = %s                                                                          
+                   and _nota = 'AP'                                                                                
                    """                     
                 cursor.execute(update_query, (escalas['no_numerica'], facultad_id))  
                 filas_afectadas = cursor.rowcount
@@ -630,7 +632,7 @@ class MigradorActasExamen:
                 FROM `SIU-SIUM`.mig_actas_examen
                 where _idfacultad = {idfacultad}
                 """
-                print(insert_query)
+                # print(insert_query)
                 cursor.execute(insert_query)
                 self.conexion.commit()
                 
@@ -658,7 +660,6 @@ class MigradorActasExamen:
                     self.limpiar_tabla(self.facultades[facultad]['id'])
 
                     consulta = self.generar_consulta_actas(facultad)
-                    print(consulta)
 
                     cursor.execute(consulta)
                     
@@ -668,7 +669,7 @@ class MigradorActasExamen:
 
                     self.eliminar_actas_recientes('2025-07-01',facultad)
 
-                    # self.eliminar_actas_antiguas('2025-07-01',facultad)
+                                            # self.eliminar_actas_antiguas('2025-07-01',facultad)
 
                     self.asignar_numeros_acta(facultad)
 

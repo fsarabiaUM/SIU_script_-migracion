@@ -17,8 +17,8 @@ FACULTADES = {
     'fceadm': {'idfacultad':5,'migrar':False},
     'fcjsadm': {'idfacultad':3,'migrar':False},
     'fauadm': {'idfacultad':2,'migrar':False},
-    'fcsadm': {'idfacultad':4,'migrar':False},
-    'fcmadm': {'idfacultad':14,'migrar':True}
+    'fcsadm': {'idfacultad':4,'migrar':True},
+    'fcmadm': {'idfacultad':14,'migrar':False}
 }
 
 def limpiar_tabla_llamados(conexion,idfacultad,facultad):

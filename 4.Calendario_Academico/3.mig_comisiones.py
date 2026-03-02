@@ -18,8 +18,8 @@ FACULTADES = {
     'fceadm': {'idfacultad':5,'migrar':False},
     'fcjsadm': {'idfacultad':3,'migrar':False},
     'fauadm': {'idfacultad':2,'migrar':False},
-    'fcsadm': {'idfacultad':4,'migrar':False},
-    'fcmadm': {'idfacultad':14,'migrar':True}
+    'fcsadm': {'idfacultad':4,'migrar':True},
+    'fcmadm': {'idfacultad':14,'migrar':False}
 }
 
 
@@ -172,7 +172,11 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 5 AND `_idplan` = 3 AND `_idcarrera` = 2) OR 
                 (`_idfacultad` = 14 AND `_idplan` = 1 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 14 AND `_idplan` = 2 AND `_idcarrera` = 2) OR 
-                (`_idfacultad` = 14 AND `_idplan` = 5 AND `_idcarrera` = 1) 
+                (`_idfacultad` = 14 AND `_idplan` = 5 AND `_idcarrera` = 1) OR
+                            (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4)  OR
+                            (`_idfacultad` = 4 AND `_idplan` = 6 AND `_idcarrera` = 1)  OR
+                            (`_idfacultad` = 4 AND `_idplan` = 7 AND `_idcarrera` = 1)  OR
+                            (`_idfacultad` = 4 AND `_idplan` = 9 AND `_idcarrera` = 1)   
             )
             AND ubicacion = 0
             and `_idfacultad` = {idfacultad}            
@@ -223,6 +227,7 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 3 AND `_idplan` = 4 AND `_idcarrera` = 2) OR 
                 (`_idfacultad` = 3 AND `_idplan` = 4 AND `_idcarrera` = 3) OR 
                 (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 3) OR 
+                (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4) OR 
                 (`_idfacultad` = 4 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2) OR              
                 (`_idfacultad` = 5 AND `_idplan` = 3 AND `_idcarrera` = 1) OR 
@@ -271,7 +276,11 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 3) OR
                 (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 3) OR 
                 (`_idfacultad` = 4 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
-                (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2)  
+                (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2)  OR
+                    (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4)  OR
+                    (`_idfacultad` = 4 AND `_idplan` = 6 AND `_idcarrera` = 1)  OR
+                    (`_idfacultad` = 4 AND `_idplan` = 7 AND `_idcarrera` = 1)  OR
+                    (`_idfacultad` = 4 AND `_idplan` = 9 AND `_idcarrera` = 1)   
             )
             AND ubicacion = 0
             and `_idfacultad` = {idfacultad}     
@@ -314,6 +323,53 @@ def insertar_comisiones_sedes(conexion,idfacultad):
             and `_idfacultad` = {idfacultad}     
             """)
             print("Comisiones para SJ insertadas")
+
+
+
+                # Comisiones para CIPOLLETTI  
+            cursor.execute(f"""
+            INSERT INTO `SIU-SIUM`.mig_comisiones
+            (nombre, anio_academico, periodo_lectivo_nombre, actividad_codigo, turno, cupo, 
+             ubicacion, observaciones, instancia_regular, escala_nota_regular, 
+             instancia_promocion, escala_nota_promocion, id, `_idfacultad`, 
+             `_idplan`, `_idcarrera`, `_geo_id`, `_idmateria`)
+             SELECT  
+                CONCAT('CP_', LEFT(nombre, 97)) AS nombre, 
+                anio_academico, 
+                periodo_lectivo_nombre, 
+                actividad_codigo, 
+                turno, 
+                cupo, 
+                4 AS ubicacion, 
+                observaciones, 
+                instancia_regular, 
+                escala_nota_regular, 
+                instancia_promocion, 
+                escala_nota_promocion, 
+                id, 
+                `_idfacultad`, 
+                `_idplan`, 
+                `_idcarrera`, 
+                6 AS `_geo_id`, 
+                `_idmateria` 
+            FROM `SIU-SIUM`.mig_comisiones
+            WHERE (
+                    (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 3) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2) OR
+                    (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 3) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 3 AND `_idcarrera` = 1) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 3) OR 
+                            (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2)   
+            )
+            AND ubicacion = 0
+            and `_idfacultad` = {idfacultad}     
+            """)
+            print("Comisiones para CP insertadas")
 
             # Eliminar comisiones con ubicación 0 (originales)
             cursor.execute(f"DELETE FROM `SIU-SIUM`.mig_comisiones WHERE ubicacion = 0  and `_idfacultad` = {idfacultad}     ")

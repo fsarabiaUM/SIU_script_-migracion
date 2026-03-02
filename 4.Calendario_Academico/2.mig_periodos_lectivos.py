@@ -18,8 +18,8 @@ FACULTADES = {
     'fceadm': {'nombre':'Facultad de Ciencias Económicas', 'migrar':False,'idfacultad':5},
     'fcjsadm': {'nombre':'Facultad de Ciencias Jurídicas y Sociales', 'migrar':False,'idfacultad':3},
     'fauadm': {'nombre':'Facultad de Arquitectura y Urbanismo', 'migrar':False,'idfacultad':2},
-    'fcsadm': {'nombre':'Facultad de Ciencias de la Salud', 'migrar':False,'idfacultad':4},
-    'fcmadm': {'nombre':'Facultad de Ciencias Médicas', 'migrar':True,'idfacultad':14}
+    'fcsadm': {'nombre':'Facultad de Ciencias de la Salud', 'migrar':True,'idfacultad':4},
+    'fcmadm': {'nombre':'Facultad de Ciencias Médicas', 'migrar':False,'idfacultad':14}
 }
 
 def limpiar_tabla_periodos_lectivos(conexion,idfacultad):

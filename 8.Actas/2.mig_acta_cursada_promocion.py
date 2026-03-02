@@ -4,16 +4,16 @@ from mysql.connector import Error
 class MigradorActas:
     def __init__(self, host, user, password, database):
         # self.facultades = {
-        #     'FAUD': {'id': 2, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad','schema':'fauadm'},
-        #     'FCJS': {'id': 3, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcjsadm_regularidad','schema':'fcjsadm'},
-        #     'FCM': {'id': 14, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad','schema':'fcmadm'},
-        #     'FCS': {'id': 4, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad','schema':'fcsadm'},
-        #     'FCE': {'id': 5, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fceadm_regularidad','schema':'fceadm'},
-        #     'FI': {'id': 1, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad','schema':'fiadm'}
+        #     'FAUD': {'id': 2, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad','schema':'fauadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion'},
+        #     'FCJS': {'id': 3, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcjsadm_regularidad','schema':'fcjsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcjsadm_inscripcion'},
+        #     'FCM': {'id': 14, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad','schema':'fcmadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion'},
+        #     'FCS': {'id': 4, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad','schema':'fcsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion'},
+        #     'FCE': {'id': 5, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fceadm_regularidad','schema':'fceadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion'},
+        #     'FI': {'id': 1, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad','schema':'fiadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fiadm_inscripcion'}
         # }
 
         self.facultades = {
-              'FCM': {'id': 14, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad','schema':'fcmadm'}
+              'FCS': {'id': 4, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad','schema':'fcsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion'}
         }
 
         try:
@@ -42,19 +42,19 @@ class MigradorActas:
                 cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138   WHERE _idfacultad = 1 AND fecha <= '2012-09-14'")
                 cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108  WHERE _idfacultad = 1 AND fecha >= '2012-09-15'")
             elif facultad_id == 5:  # FCE
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 115 WHERE _idfacultad = 5 AND fecha <= '2014-10-29'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 116 WHERE _idfacultad = 5 AND fecha >= '2014-10-30'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138 WHERE _idfacultad = 5 AND fecha <= '2014-10-29'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 5 AND fecha >= '2014-10-30'")
             elif facultad_id == 2:  # FAUD
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 117 WHERE _idfacultad = 2")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108ya WHERE _idfacultad = 2")
             elif facultad_id == 14:  # FCM
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 120 WHERE _idfacultad = 14 AND fecha <= '2012-03-31'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 121 WHERE _idfacultad = 14 AND fecha >= '2012-04-01'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138 WHERE _idfacultad = 14 AND fecha <= '2012-03-31'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 14 AND fecha >= '2012-04-01'")
             elif facultad_id == 4:  # FCS
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 122 WHERE _idfacultad = 4 AND fecha <= '2012-03-31'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 123 WHERE _idfacultad = 4 AND fecha >= '2012-04-01'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138 WHERE _idfacultad = 4 AND fecha <= '2012-03-31'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 4 AND fecha >= '2012-04-01'")
             elif facultad_id == 3:  # FCJS
                 cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 119 WHERE _idfacultad = 3 AND fecha <= '2014-10-31'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 118 WHERE _idfacultad = 3 AND fecha >= '2014-11-01'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 3 AND fecha >= '2014-11-01'")
 
             self.conexion.commit()
             print(f"Escala de notas actualizada para {facultad} (ID: {facultad_id})")
@@ -170,6 +170,7 @@ class MigradorActas:
             return
         config = self.facultades[facultad]
         tabla_regularidad = config['tabla_regularidad']
+        tabla_inscripcion = config['tabla_inscripcion']
         schema = config['schema']
         cursor = self.conexion.cursor()
         try:
@@ -188,14 +189,14 @@ class MigradorActas:
                 when fecha between fecini and fecfin then fecha
                 end as fecha,
                 20 as reglones_folio,
-                concat( 'R_' ,facultad_raiz.Fac_Acron, '_',(select geografica.Geo_Iniciales from {schema}.geografica where geografica.Geo_ID = COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) limit 1), '_', lectivo.lec_reducido) as nro_libro
+                concat( 'R_' ,facultad_raiz.Fac_Acron, '_',(select geografica.Geo_Iniciales from {schema}.geografica where geografica.Geo_ID = COALESCE((select i.Ins_Geo_ID from {tabla_inscripcion} i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) limit 1), '_', lectivo.lec_reducido) as nro_libro
                 ,	1 as nro_tomo
                 ,	COALESCE((SELECT nombre FROM `SIU-SIUM`.mig_comisiones  
                 WHERE mig_comisiones.`_idfacultad` = a.`_idfacultad` 
                 and `SIU-SIUM`.mig_comisiones.`_codigo_plan` = a.codigo_plan
                 and mig_comisiones.anio_academico = lectivo.lec_reducido
                 and mig_comisiones.`_idmateria` = r.IDMateria   
-                 and mig_comisiones.`_geo_id` = COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1)  
+                 and mig_comisiones.`_geo_id` = COALESCE((select i.Ins_Geo_ID from {tabla_inscripcion} i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1)  
                 LIMIT 1),-100) AS comision_nombre
                 ,	lectivo.lec_reducido
                 ,	COALESCE((SELECT periodo_lectivo_nombre FROM `SIU-SIUM`.mig_comisiones  
@@ -250,7 +251,7 @@ and propuesta.idcarrera= a._idcarrera
                 select
                 concat('R_', facultad_raiz.Fac_Acron, '_', lectivo.lec_reducido) ) as nro_libro,
                 a.`_idcarrera`,
-                COALESCE((select i.Ins_Geo_ID from {schema}.inscripcion i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) as geo_id,_idplan_inscripcion,_idcarrera_inscripcion
+                COALESCE((select i.Ins_Geo_ID from {tabla_inscripcion} i where i.IDDocumento = r.IDDocumento and i.IDTipoDoc = r.IDTipoDoc and i.IDLectivo = r.IDLectivo limit 1 ), 1) as geo_id,_idplan_inscripcion,_idcarrera_inscripcion
                 from
                 {tabla_regularidad} r
                 inner join `SIU-SIUM`.actividades a on

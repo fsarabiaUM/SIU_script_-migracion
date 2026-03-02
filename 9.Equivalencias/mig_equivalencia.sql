@@ -357,7 +357,7 @@ DROP TEMPORARY TABLE temp_ranking;
     DATE_FORMAT(documento_fecha, '%d/%m/%Y') as documento_fecha,       -- 8
     documento_tipo,        -- 9
     institucion,           -- 10
-    responsable_academica, -- 11
+    '' AS responsable_academica, -- 11
     convenio,              -- 12
     propuesta_origen,      -- 13
     plan_origen,           -- 14
@@ -422,7 +422,7 @@ SELECT
     DATE_FORMAT(documento_fecha, '%d/%m/%Y') as documento_fecha,       -- 8
     documento_tipo,        -- 9
     institucion,           -- 10
-    responsable_academica, -- 11
+    '' AS  responsable_academica, -- 11
     convenio,              -- 12
     propuesta_origen,      -- 13
     plan_origen,           -- 14

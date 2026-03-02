@@ -363,7 +363,7 @@ def consultar_insertar(conexion, idfacultad, dbfacultad):
             conexion.commit()
 
 
-            eliminar_ya_cargados(conexion) 
+            # eliminar_ya_cargados(conexion) 
 
 
             sql1=  "update `SIU-SIUM`.mig_personas set sexo = 'F'  where  not sexo  in ('F','M') "
