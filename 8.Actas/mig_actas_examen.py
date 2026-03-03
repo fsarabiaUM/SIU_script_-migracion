@@ -718,13 +718,4 @@ if __name__ == "__main__":
 
            
 
-# UPDATE mig_actas_examen t
-# JOIN (
-#   SELECT nro_libro, MIN(_folio_fisico) AS min_folio
-#   FROM mig_actas_examen
-#   WHERE nro_acta <> 0
-#   GROUP BY nro_libro
-# ) m ON m.nro_libro = t.nro_libro
-# SET t.nro_libro = CONCAT(t.nro_libro, '-', t._folio_fisico)
-# WHERE t.nro_acta <> 0
-#   AND t._folio_fisico <> m.min_folio;
+ 

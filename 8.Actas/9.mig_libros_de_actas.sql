@@ -2,22 +2,22 @@
 
 -- Este documento genera actas de cursada
 
-CREATE TABLE if not exists `SIU-SIUM`.`mig_libros_de_actas`   (
-  `nro_libro` varchar(255) NOT NULL,
-  `nombre` varchar(255) NOT NULL,
-  `descripcion` varchar(255) DEFAULT NULL,
-  `anio_academico` int(11) DEFAULT NULL,
-  `cant_max_folios_x_tomo` int(11) DEFAULT NULL,
-  `alcance_acta_regular` char(1) NOT NULL,
-  `alcance_acta_promocion` char(1) NOT NULL,
-  `alcance_acta_examen` char(1) NOT NULL,
-  `propuesta` int(11) DEFAULT NULL,
-  `elemento` int(11) DEFAULT NULL,
-  `ubicacion` int(11) DEFAULT NULL,
-  `fecha_activacion` date DEFAULT NULL,
-  `fecha_fin_vigencia` date DEFAULT NULL,
-  `es_libro_activo` char(1) NOT NULL DEFAULT 'S'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+-- CREATE TABLE if not exists `SIU-SIUM`.`mig_libros_de_actas`   (
+--   `nro_libro` varchar(255) NOT NULL,
+--   `nombre` varchar(255) NOT NULL,
+--   `descripcion` varchar(255) DEFAULT NULL,
+--   `anio_academico` int(11) DEFAULT NULL,
+--   `cant_max_folios_x_tomo` int(11) DEFAULT NULL,
+--   `alcance_acta_regular` char(1) NOT NULL,
+--   `alcance_acta_promocion` char(1) NOT NULL,
+--   `alcance_acta_examen` char(1) NOT NULL,
+--   `propuesta` int(11) DEFAULT NULL,
+--   `elemento` int(11) DEFAULT NULL,
+--   `ubicacion` int(11) DEFAULT NULL,
+--   `fecha_activacion` date DEFAULT NULL,
+--   `fecha_fin_vigencia` date DEFAULT NULL,
+--   `es_libro_activo` char(1) NOT NULL DEFAULT 'S'
+-- ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 
 delete from mig_libros_de_actas where _idfacultad = 1;

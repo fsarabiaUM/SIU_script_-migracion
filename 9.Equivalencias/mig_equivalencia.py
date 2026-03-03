@@ -21,12 +21,12 @@ class MigradorEquivalencias:
               },
               'fcmadm': {'id': 14,'sigla':'FCM','escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108},
                   'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad',
-                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'para_migrar': True 
+                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'para_migrar': False 
               },
              'fcsadm': {
                  'id': 4,'sigla':'FCS','escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108},
                  'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad',
-                 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'para_migrar': False 
+                 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'para_migrar': True 
              },
               'fcjsadm': {'id': 3,'sigla':'FCJS','escalas': {'fecha_corte': '2014-10-31','antes': 138,'despues': 118},
                   'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion','tabla_regularidad': '`SIU-SIUM`.SIUM_fcjsadm_regularidad',
@@ -687,13 +687,4 @@ if __name__ == "__main__":
 
 
 
-# Verificar las calificaciones que no son equivalencia para convertirlas en MigradorEquivalencias
-# select *  FROM `SIU-SIUM`.SIUM_fiadm_calificacion a
-# where a.Cal_Lec_ID_Ex  = 0
-# and a.Cal_Equivalencia  = 0
-# and   year(fecha)>= 2014
-# order by fecha
-
-
-#     select me._id, me.tipo_documento, me.nro_documento, me.propuesta_alumno, me.plan_version, DATE_FORMAT(me.fecha_tramite, '%d/%m/%Y'), me.origen, me.documento_numero,DATE_FORMAT( me.documento_fecha, '%d/%m/%Y'), me.documento_tipo, me.institucion, me.responsable_academica, me.convenio, me.propuesta_origen, me.plan_origen, me.observaciones, me.elemento, me.instancia, DATE_FORMAT(me.fecha_otorgada, '%d/%m/%Y'), me.escala_nota, me.nota, me.resultado, me.fecha_vigencia, me.temas_a_rendir, me.actividad_ext, me.fecha_ext, me.nota_ext, me.libro_ext, me.acta_ext, me.folio_ext, me.actividad_int, me.fecha_int, me.nota_int, me.origen_int, me.resultado_int, me._idfacultad, me.es_externa from mig_equivalencia me 
-# where me._idfacultad   = 5
+ 
