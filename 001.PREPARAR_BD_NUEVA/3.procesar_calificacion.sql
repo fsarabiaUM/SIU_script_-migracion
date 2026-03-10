@@ -62,7 +62,7 @@ and Cal_Lec_ID_Ex  = 0
 
   update  `SIU-SIUM`.SIUM_fcsadm_calificacion set
   Cal_Equivalencia  = 1
-  where IDFacultad  = 14
+  where IDFacultad  = 4
   and Cal_Equivalencia  = 0 and Cal_Pase  = 0
   and Cal_Lec_ID_Ex  = 0
 

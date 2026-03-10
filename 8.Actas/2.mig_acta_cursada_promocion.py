@@ -39,24 +39,25 @@ class MigradorActas:
         cursor = self.conexion.cursor()
         try:
             if facultad_id == 1:  # FI
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138   WHERE _idfacultad = 1 AND fecha <= '2012-09-14'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108  WHERE _idfacultad = 1 AND fecha >= '2012-09-15'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133   WHERE _idfacultad = 1 AND fecha <= '2012-09-14'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133  WHERE _idfacultad = 1 AND fecha >= '2012-09-15'")
             elif facultad_id == 5:  # FCE
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138 WHERE _idfacultad = 5 AND fecha <= '2014-10-29'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 5 AND fecha >= '2014-10-30'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 5 AND fecha <= '2014-10-29'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 5 AND fecha >= '2014-10-30'")
             elif facultad_id == 2:  # FAUD
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108ya WHERE _idfacultad = 2")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133  WHERE _idfacultad = 2")
             elif facultad_id == 14:  # FCM
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138 WHERE _idfacultad = 14 AND fecha <= '2012-03-31'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 14 AND fecha >= '2012-04-01'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 14 AND fecha <= '2012-03-31'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 14 AND fecha >= '2012-04-01'")
             elif facultad_id == 4:  # FCS
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 138 WHERE _idfacultad = 4 AND fecha <= '2012-03-31'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 4 AND fecha >= '2012-04-01'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 4 AND fecha <= '2012-03-31'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 4 AND fecha >= '2012-04-01'")
             elif facultad_id == 3:  # FCJS
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 119 WHERE _idfacultad = 3 AND fecha <= '2014-10-31'")
-                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 108 WHERE _idfacultad = 3 AND fecha >= '2014-11-01'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 3 AND fecha <= '2014-10-31'")
+                cursor.execute("UPDATE `SIU-SIUM`.mig_acta_cursada_promocion SET escala_nota = 133 WHERE _idfacultad = 3 AND fecha >= '2014-11-01'")
 
-            self.conexion.commit()
+            self.conexion.commit()  
+
             print(f"Escala de notas actualizada para {facultad} (ID: {facultad_id})")
         except Error as e:
             print(f"Error al actualizar escala de notas para {facultad}: {e}")
@@ -175,7 +176,7 @@ class MigradorActas:
         cursor = self.conexion.cursor()
         try:
             insert_query = f"""
-                insert into `SIU-SIUM`.mig_acta_cursada_promocion( 
+                insert ignore into `SIU-SIUM`.mig_acta_cursada_promocion( 
                 `origen`,`nro_acta` ,`fecha`  ,`renglones_folio` ,`nro_libro` 
                 ,`nro_tomo`  ,`comision_nombre`  ,`anio_academico`  ,`periodo_lectivo_nombre` ,`actividad_codigo`
                 ,`tipo_documento`  ,`nro_documento` ,`propuesta`   ,`plan_version`  ,`folio_fisico`  ,`folio`  ,`renglon` 

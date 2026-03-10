@@ -15,11 +15,17 @@ class MigradorActasExamen:
          }
         
 
+
+
+        
+
     def asignar_numeros_acta(self, facultad):
          
         config = self.facultades[facultad]
         facultad_id = config['id']
-        
+
+
+
         
         valores_iniciales = {
             2: 110000,  # FAUD
@@ -46,16 +52,16 @@ class MigradorActasExamen:
                         anio_academico,
                         fecha,
                         _geo_id,
-                        actividad_codigo,_libro,
+                        actividad_codigo,_libro,escala_nota,
                         ({valor_inicial} + (@rownum := @rownum + 1) - 1) AS group_number
                     FROM 
                         (
-                            SELECT DISTINCT anio_academico, fecha, _geo_id, actividad_codigo,_libro
+                            SELECT DISTINCT anio_academico, fecha, _geo_id, actividad_codigo,_libro,escala_nota
                             FROM `SIU-SIUM`.mig_actas_examen
                             WHERE nro_acta = '0'
                             AND (_cal_equivalencia = 0)
                             AND _idfacultad = {facultad_id}
-                            ORDER BY anio_academico, fecha, _geo_id, actividad_codigo
+                            ORDER BY anio_academico, fecha, _geo_id, actividad_codigo,escala_nota
                         ) t,
                         (SELECT @rownum := 0) r
                 ) g ON 
@@ -63,7 +69,8 @@ class MigradorActasExamen:
                     a.fecha = g.fecha AND 
                     a._geo_id = g._geo_id AND 
                     a.actividad_codigo = g.actividad_codigo and 
-                     a._libro = g._libro
+                     a._libro = g._libro and 
+                     a.escala_nota = g.escala_nota
                 SET 
                     a.nro_acta = g.group_number
                 WHERE 
@@ -314,35 +321,37 @@ class MigradorActasExamen:
             return False
       
  
-    def actualizar_escala_nota_no_numerica(self, facultad):
-        """Actualiza la escala de nota para calificaciones no numéricas (ej. 'AP')"""
-        config = self.facultades[facultad]
-        facultad_id = config['id']
-        escalas = config['escalas']
+    # def actualizar_escala_nota_no_numerica(self, facultad):
+    #     """Actualiza la escala de nota para calificaciones no numéricas (ej. 'AP')"""
+    #     config = self.facultades[facultad]
+    #     facultad_id = config['id']
+    #     escalas = config['escalas']
 
 
         
-        try:
-            with self.conexion.cursor() as cursor:
-                # Consulta para actualizar los resultados a 'A' cuando se cumple la condición
-                update_query = """                                                                                
-                   UPDATE `SIU-SIUM`.mig_actas_examen                                                             
-                    SET escala_nota = %s                                                                            
-                    WHERE _idfacultad = %s                                                                          
-                   and _nota = 'AP'                                                                                
-                   """                     
-                cursor.execute(update_query, (escalas['no_numerica'], facultad_id))  
-                filas_afectadas = cursor.rowcount
+    #     try:
+    #         with self.conexion.cursor() as cursor:
+    #             # Consulta para actualizar los resultados a 'A' cuando se cumple la condición
+    #             update_query = """                                                                                
+    #                UPDATE `SIU-SIUM`.mig_actas_examen                                                             
+    #                 SET escala_nota = %s                                                                            
+    #                 WHERE _idfacultad = %s                                                                          
+    #                and _nota = 'AP'                                                                                
+    #                """                     
+    #             cursor.execute(update_query, (escalas['no_numerica'], facultad_id))  
+    #             filas_afectadas = cursor.rowcount
                     
-                print(f"Resultados de escalas no numericas para facultad {facultad}: {filas_afectadas} registros")
+    #             print(f"Resultados de escalas no numericas para facultad {facultad}: {filas_afectadas} registros")
                     
-                self.conexion.commit()
-                return True
+    #             self.conexion.commit()
+    #             return True
                 
-        except Error as e:
-            print(f"Error al actualizar aprobados para {facultad}: {e}")
-            self.conexion.rollback()
-            return False    
+    #     except Error as e:
+    #         print(f"Error al actualizar aprobados para {facultad}: {e}")
+    #         self.conexion.rollback()
+    #         return False    
+        
+
 
 
     def actualizar_escala_notas(self, facultad):
@@ -360,34 +369,141 @@ class MigradorActasExamen:
                     WHERE `_idfacultad` = {facultad_id}
                     """
                     cursor.execute(sql)
-                    print(f"Escala actualizada para {facultad} a {escalas['valor_unico']}")
+                    print(f"  - Registros base actualizados: {cursor.rowcount}")
+
+                    sql = f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen 
+                    SET escala_nota = 133, `_mejora__otra_escala` = 'S'
+                    WHERE `_idfacultad` = {facultad_id}
+                    AND UPPER(RTRIM(LTRIM(`_nota`))) IN ('AP', 'NA', 'COL')
+                    """
+                    cursor.execute(sql)
+                    print(f"  - Registros con notas alfanuméricas actualizados a escala 133: {cursor.rowcount}")
+
+                    self.conexion.commit()
+                    print(f"✓ Escala actualizada para {facultad}")
+
                 else:  # Caso con fecha de corte
                     # Actualizar registros <= fecha corte
                     sql_antes = f"""
                     UPDATE `SIU-SIUM`.mig_actas_examen 
                     SET escala_nota = {escalas['antes']} 
-                    WHERE `_idfacultad` = {facultad_id} AND fecha <= '{escalas['fecha_corte']}'
+                    WHERE `_idfacultad` = {facultad_id} 
+                    AND fecha <= '{escalas['fecha_corte']}'
                     """
                     cursor.execute(sql_antes)
+                    print(f"  - Registros <= {escalas['fecha_corte']} actualizados a {escalas['antes']}: {cursor.rowcount}")
                     
                     # Actualizar registros >= fecha corte
                     sql_despues = f"""
                     UPDATE `SIU-SIUM`.mig_actas_examen 
                     SET escala_nota = {escalas['despues']} 
-                    WHERE `_idfacultad` = {facultad_id} AND fecha >= '{escalas['fecha_corte']}'
+                    WHERE `_idfacultad` = {facultad_id} 
+                    AND fecha >= '{escalas['fecha_corte']}'
                     """
                     cursor.execute(sql_despues)
+                    print(f"  - Registros >= {escalas['fecha_corte']} actualizados a {escalas['despues']}: {cursor.rowcount}")
                     
-                    print(f"Escalas actualizadas para {facultad}: "
-                          f"<= {escalas['fecha_corte']}:{escalas['antes']}, "
-                          f">= {escalas['fecha_corte']}:{escalas['despues']}")
+                    # AHORA actualizar las notas alfanuméricas (ESTAS SOBREESCRIBEN LAS ANTERIORES)
+                    sql = f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen 
+                    SET escala_nota = 133, `_mejora__otra_escala` = 'S'
+                    WHERE `_idfacultad` = {facultad_id}
+                    AND UPPER(RTRIM(LTRIM(`_nota`))) IN ('AP', 'NA', 'COL')
+                    """
+                    cursor.execute(sql)
+                    print(f"  - Registros con notas alfanuméricas actualizados a escala 133: {cursor.rowcount}")
+
+                    self.conexion.commit()
+                    print(f"✓ Escalas actualizadas para {facultad}: "
+                        f"<= {escalas['fecha_corte']}:{escalas['antes']}, "
+                        f">= {escalas['fecha_corte']}:{escalas['despues']}, "
+                        f"alfanuméricas: 133")
                 
-                self.conexion.commit()
+                # # Verificación final
+                # cursor.execute(f"""
+                #     SELECT 
+                #         SUM(CASE WHEN escala_nota = 133 THEN 1 ELSE 0 END) as escala_133,
+                #         SUM(CASE WHEN _mejora__otra_escala = 'S' THEN 1 ELSE 0 END) as mejora_s
+                #     FROM `SIU-SIUM`.mig_actas_examen 
+                #     WHERE _idfacultad = {facultad_id}
+                #     AND UPPER(RTRIM(LTRIM(_nota))) IN ('AP', 'NA', 'COL')
+                # """)
+                # verif = cursor.fetchone()
+                # print(f"  - Verificación: {verif['escala_133']} registros con escala 133, "
+                #     f"{verif['mejora_s']} con mejora_otra_escala='S'")
+                
                 return True
+                
         except Error as e:
             print(f"Error al actualizar escalas para {facultad}: {e}")
             self.conexion.rollback()
             return False
+
+    # def actualizar_escala_notas(self, facultad):
+    #     """Actualiza la escala de notas según la configuración de la facultad"""
+    #     config = self.facultades[facultad]
+    #     facultad_id = config['id']
+    #     escalas = config['escalas']
+        
+    #     try:
+    #         with self.conexion.cursor() as cursor:
+    #             if 'valor_unico' in escalas:  # Caso para FAUD
+    #                 sql = f"""
+    #                 UPDATE `SIU-SIUM`.mig_actas_examen 
+    #                 SET escala_nota = {escalas['valor_unico']} 
+    #                 WHERE `_idfacultad` = {facultad_id}
+    #                 """
+    #                 cursor.execute(sql)
+
+    #                 sql = f"""
+    #                 UPDATE `SIU-SIUM`.mig_actas_examen 
+    #                 SET escala_nota = 133 ,`_mejora__otra_escala` = 'S'
+    #                 WHERE `_idfacultad` = {facultad_id}
+    #                and UPPER(rtrim(ltrim(`_nota`))) in ( 'AP', 'NA' ,'COL')
+    #                 """
+    #                 cursor.execute(sql)
+
+    #                 self.conexion.commit()
+
+    #                 print(f"Escala actualizada para {facultad} a {escalas['valor_unico']}")
+    #             else:  # Caso con fecha de corte
+    #                 # Actualizar registros <= fecha corte
+    #                 sql_antes = f"""
+    #                 UPDATE `SIU-SIUM`.mig_actas_examen 
+    #                 SET escala_nota = {escalas['antes']} 
+    #                 WHERE `_idfacultad` = {facultad_id} AND fecha <= '{escalas['fecha_corte']}'
+    #                 """
+    #                 cursor.execute(sql_antes)
+                    
+    #                 # Actualizar registros >= fecha corte
+    #                 sql_despues = f"""
+    #                 UPDATE `SIU-SIUM`.mig_actas_examen 
+    #                 SET escala_nota = {escalas['despues']} 
+    #                 WHERE `_idfacultad` = {facultad_id} AND fecha >= '{escalas['fecha_corte']}'
+    #                 """
+    #                 cursor.execute(sql_despues)
+                    
+
+    #                 sql = f"""
+    #                 UPDATE `SIU-SIUM`.mig_actas_examen 
+    #                 SET escala_nota = 133 ,`_mejora__otra_escala` = 'S'
+    #                 WHERE `_idfacultad` = {facultad_id}
+    #                 and UPPER(rtrim(ltrim(`_nota`))) in ( 'AP', 'NA' ,'COL')
+    #                 """
+    #                 cursor.execute(sql)
+
+    #                 self.conexion.commit()
+    #                 print(f"Escalas actualizadas para {facultad}: "
+    #                       f"<= {escalas['fecha_corte']}:{escalas['antes']}, "
+    #                       f">= {escalas['fecha_corte']}:{escalas['despues']}")
+                
+                    
+    #             return True
+    #     except Error as e:
+    #         print(f"Error al actualizar escalas para {facultad}: {e}")
+    #         self.conexion.rollback()
+    #         return False
 
     def eliminar_actas_recientes(self, fecha_corte ,facultad):
         config = self.facultades[facultad]
@@ -432,6 +548,25 @@ class MigradorActasExamen:
             print(f"Error al eliminar actas antiguas: {e}")
             self.conexion.rollback()
             return False
+        
+
+    def quitar_guion_bajo(self, facultad_id):
+        try:
+            with self.conexion.cursor() as cursor:
+                update_query = """
+                update `SIU-SIUM`.mig_actas_examen  set
+                nro_libro   = replace(nro_libro ,'_',' ') where _idfacultad  =   %s
+                """
+                cursor.execute(update_query, (facultad_id,))
+                print(f"Se quitaron los guiones bajos de nùmeros de libros facultad ID: {facultad_id} - Filas afectadas: {cursor.rowcount}")
+                
+                self.conexion.commit()
+                return True
+        except Error as e:
+            print(f"Error al actualizar guion bajo: {e}")
+            self.conexion.rollback()
+            return False
+        
 
     def actualizar_resultado_ausentes(self, facultad_id):
         """Actualiza el resultado a 'U' cuando la nota es 'AUS'"""
@@ -454,91 +589,314 @@ class MigradorActasExamen:
             return False
 
 
-    def modificar_nro_libro_para_diferentes_actas(self,idfacultad):
-        print(f"Actualizamos valor de nro_libro para igual libro folio con distinta actividad o fecha en facultad {idfacultad}")
+    # def modificar_nro_libro_para_diferentes_actas(self,idfacultad):
+    #     print(f"Actualizamos valor de nro_libro para igual libro folio con distinta actividad o fecha en facultad {idfacultad}")
+    #     try:
+    #         with self.conexion.cursor() as cursor:
+    #             # 1. Limpiar completamente la tabla detalle
+    #             cursor.execute("SET @prev_libro := NULL, @prev_folio := NULL, @prev_act := NULL, @prev_fecha := NULL, @rn := 0;")
+    #                # 2. Insertar TODOS los datos sin filtrar
+    #             insert_query = f"""
+    #             UPDATE `SIU-SIUM`.mig_actas_examen m
+    #             JOIN (
+    #                 SELECT
+    #                     a.id,
+    #                     CONCAT(a.nro_libro, '-', LPAD(a.seq, 3, '0')) AS nro_libro_seq
+    #                 FROM (
+    #                     SELECT 
+    #                         x.*,
+    #                         @rn := IF(
+    #                             @prev_libro = x.nro_libro AND @prev_folio = x._folio,
+    #                                 IF(@prev_act = x.actividad_codigo AND @prev_fecha = x.fecha, @rn, @rn + 1),
+    #                                 0
+    #                         ) AS seq,
+    #                         @prev_libro := x.nro_libro AS _pv1,
+    #                         @prev_folio := x._folio AS _pv2,
+    #                         @prev_act := x.actividad_codigo AS _pv3,
+    #                         @prev_fecha := x.fecha AS _pv4
+    #                     FROM (
+    #                         SELECT a.id, a.nro_libro, a._folio, a.actividad_codigo, a.fecha
+    #                         FROM `SIU-SIUM`.mig_actas_examen a
+    #                         JOIN (
+    #                             SELECT nro_libro, _folio
+    #                             FROM `SIU-SIUM`.mig_actas_examen
+    #                             WHERE _idfacultad = {idfacultad}
+    #                             GROUP BY nro_libro, _folio
+    #                             HAVING COUNT(DISTINCT actividad_codigo) > 1
+    #                             OR COUNT(DISTINCT fecha) > 1
+    #                         ) t ON a.nro_libro = t.nro_libro AND a._folio = t._folio
+    #                         WHERE a._idfacultad = {idfacultad}
+    #                         ORDER BY a.nro_libro, a._folio, a.fecha, a.actividad_codigo
+    #                     ) x
+    #                     CROSS JOIN (SELECT @prev_libro := NULL, @prev_folio := NULL, @prev_act := NULL, @prev_fecha := NULL, @rn := 0) vars
+    #                 ) a
+    #             ) seq_calc ON m.id = seq_calc.id
+    #             SET m.nro_libro = seq_calc.nro_libro_seq;
+    #             """
+    #             cursor.execute(insert_query)
+    #             self.conexion.commit()
+
+    #             # 3. Limpiamos -000
+    #             cursor.execute(f"""
+    #                             update `SIU-SIUM`.mig_actas_examen set 
+    #                             nro_libro = REPLACE(nro_libro , '-000','')
+    #                             where _idfacultad  = {idfacultad}
+    #                             and nro_libro like '%-000'
+    #                             """)
+    #             self.conexion.commit()
+
+    #             # 4. quitamos -
+    #             cursor.execute(f"""
+    #                             update `SIU-SIUM`.mig_actas_examen set 
+    #                             nro_libro = REPLACE(nro_libro , '-',' ')
+    #                             where _idfacultad  = {idfacultad}
+    #                             and nro_libro like '%-%'
+    #                             """)
+    #             self.conexion.commit()
+
+    #             # 5. quitamos _
+    #             cursor.execute(f"""
+    #                             update `SIU-SIUM`.mig_actas_examen set 
+    #                             nro_libro = REPLACE(nro_libro , '_',' ')
+    #                             where _idfacultad  = {idfacultad}
+    #                             """)
+    #             self.conexion.commit()
+                
+    #             print(f"Datos insertados en mig_actas_examen_detalle: {cursor.rowcount} registros para el idfacultad  {idfacultad}")
+    #             return True
+            
+    #     except Error as e:
+    #         print(f"Error al cargar datos detalle completos: {e}")
+    #         return False
+    #     except Exception as e:
+    #         print(f"Error inesperado: {e}")
+    #         return False
+
+    def modificar_nro_libro_para_diferentes_actas(self, idfacultad):
+        print(f"Actualizamos valor de nro_libro agregando sufijos para igual libro con distinta ESCALA en facultad {idfacultad}")
         try:
             with self.conexion.cursor() as cursor:
-                # 1. Limpiar completamente la tabla detalle
-                cursor.execute("SET @prev_libro := NULL, @prev_folio := NULL, @prev_act := NULL, @prev_fecha := NULL, @rn := 0;")
-                   # 2. Insertar TODOS los datos sin filtrar
-                insert_query = f"""
-                UPDATE `SIU-SIUM`.mig_actas_examen m
-                JOIN (
+                # PASO 1: Normalizar el separador temporalmente para facilitar el procesamiento
+                cursor.execute(f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen
+                    SET nro_libro_temp = REPLACE(nro_libro, '_', ' ')
+                    WHERE _idfacultad = {idfacultad}
+                """)
+                self.conexion.commit()
+
+                # PASO 2: Extraer la base del libro (primeras dos partes)
+                cursor.execute(f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen
+                    SET nro_libro_base =
+                        CONCAT(
+                            SUBSTRING_INDEX(nro_libro_temp, ' ', 1),
+                            ' ',
+                            SUBSTRING_INDEX(SUBSTRING_INDEX(nro_libro_temp, ' ', 2), ' ', -1)
+                        )
+                    WHERE _idfacultad = {idfacultad}
+                """)
+                self.conexion.commit()
+
+                # PASO 3: Identificar libros con múltiples escalas (sin importar folio/actividad/fecha)
+                cursor.execute(f"""
+                    DROP TEMPORARY TABLE IF EXISTS tmp_grupos_multiples_escalas
+                """)
+
+                cursor.execute(f"""
+                    CREATE TEMPORARY TABLE tmp_grupos_multiples_escalas AS
                     SELECT
-                        a.id,
-                        CONCAT(a.nro_libro, '-', LPAD(a.seq, 3, '0')) AS nro_libro_seq
-                    FROM (
-                        SELECT 
-                            x.*,
-                            @rn := IF(
-                                @prev_libro = x.nro_libro AND @prev_folio = x._folio,
-                                    IF(@prev_act = x.actividad_codigo AND @prev_fecha = x.fecha, @rn, @rn + 1),
-                                    0
-                            ) AS seq,
-                            @prev_libro := x.nro_libro AS _pv1,
-                            @prev_folio := x._folio AS _pv2,
-                            @prev_act := x.actividad_codigo AS _pv3,
-                            @prev_fecha := x.fecha AS _pv4
-                        FROM (
-                            SELECT a.id, a.nro_libro, a._folio, a.actividad_codigo, a.fecha
-                            FROM `SIU-SIUM`.mig_actas_examen a
-                            JOIN (
-                                SELECT nro_libro, _folio
-                                FROM `SIU-SIUM`.mig_actas_examen
-                                WHERE _idfacultad = {idfacultad}
-                                GROUP BY nro_libro, _folio
-                                HAVING COUNT(DISTINCT actividad_codigo) > 1
-                                OR COUNT(DISTINCT fecha) > 1
-                            ) t ON a.nro_libro = t.nro_libro AND a._folio = t._folio
-                            WHERE a._idfacultad = {idfacultad}
-                            ORDER BY a.nro_libro, a._folio, a.fecha, a.actividad_codigo
-                        ) x
-                        CROSS JOIN (SELECT @prev_libro := NULL, @prev_folio := NULL, @prev_act := NULL, @prev_fecha := NULL, @rn := 0) vars
-                    ) a
-                ) seq_calc ON m.id = seq_calc.id
-                SET m.nro_libro = seq_calc.nro_libro_seq;
-                """
-                cursor.execute(insert_query)
+                        a.nro_libro_base,
+                        a.escala_nota,
+                        MIN(a.id) as min_id
+                    FROM `SIU-SIUM`.mig_actas_examen a
+                    INNER JOIN (
+                        SELECT
+                            nro_libro_base,
+                            COUNT(DISTINCT escala_nota) as total_escalas
+                        FROM `SIU-SIUM`.mig_actas_examen
+                        WHERE _idfacultad = {idfacultad}
+                        GROUP BY nro_libro_base
+                        HAVING COUNT(DISTINCT escala_nota) > 1
+                    ) b ON a.nro_libro_base = b.nro_libro_base
+                    WHERE a._idfacultad = {idfacultad}
+                    GROUP BY a.nro_libro_base, a.escala_nota
+                    ORDER BY a.nro_libro_base, a.escala_nota
+                """)
+
+                # PASO 4: Crear tabla para identificar cuál es la primera escala de cada libro (no necesita sufijo)
+                cursor.execute(f"""
+                    DROP TEMPORARY TABLE IF EXISTS tmp_primera_escala
+                """)
+
+                cursor.execute(f"""
+                    CREATE TEMPORARY TABLE tmp_primera_escala AS
+                    SELECT
+                        nro_libro_base,
+                        MIN(escala_nota) as primera_escala
+                    FROM tmp_grupos_multiples_escalas
+                    GROUP BY nro_libro_base
+                """)
+
+                cursor.execute(f"""
+                    SELECT COUNT(*) as total
+                    FROM tmp_grupos_multiples_escalas t
+                    INNER JOIN tmp_primera_escala p ON
+                        t.nro_libro_base = p.nro_libro_base
+                    WHERE t.escala_nota != p.primera_escala
+                """)
+                result = cursor.fetchone()
+                print(f"\n  Escalas que necesitan sufijo: {result['total']}")
+
+                # PASO 5: Para cada escala que necesita sufijo, encontrar el próximo sufijo disponible
+                # Crear tabla temporal para almacenar los sufijos calculados
+                cursor.execute(f"""
+                    DROP TEMPORARY TABLE IF EXISTS tmp_sufijos_disponibles
+                """)
+
+                cursor.execute(f"""
+                    CREATE TEMPORARY TABLE tmp_sufijos_disponibles (
+                        nro_libro_base VARCHAR(50),
+                        escala_nota INT,
+                        sufijo_disponible INT
+                    )
+                """)
+
+                # Obtener todas las escalas que necesitan sufijo (todas excepto la primera de cada libro)
+                cursor.execute(f"""
+                    SELECT DISTINCT
+                        t.nro_libro_base,
+                        t.escala_nota
+                    FROM tmp_grupos_multiples_escalas t
+                    INNER JOIN tmp_primera_escala p ON
+                        t.nro_libro_base = p.nro_libro_base
+                    WHERE t.escala_nota != p.primera_escala
+                    ORDER BY t.nro_libro_base, t.escala_nota
+                """)
+
+                escalas_necesitan_sufijo = cursor.fetchall()
+                total_escalas = len(escalas_necesitan_sufijo)
+                print(f"  Calculando sufijos disponibles para {total_escalas} escalas...")
+
+                # Para cada escala, encontrar el próximo sufijo disponible
+                for idx, escala in enumerate(escalas_necesitan_sufijo):
+                    if idx % 100 == 0 and idx > 0:
+                        print(f"    Procesando escala {idx}/{total_escalas}...")
+
+                    base = escala['nro_libro_base']
+                    base_con_espacio = base.replace('_', ' ')
+                    base_con_guion = base.replace(' ', '_')
+
+                    # Buscar el máximo sufijo existente para esta base de libro
+                    # Buscar patrones como "152 FCS 001", "152_FCS_001", etc.
+                    cursor.execute(f"""
+                        SELECT
+                            COALESCE(MAX(
+                                CASE
+                                    WHEN nro_libro LIKE CONCAT('{base_con_espacio}', ' %') THEN
+                                        CAST(TRIM(SUBSTRING_INDEX(nro_libro, ' ', -1)) AS UNSIGNED)
+                                    WHEN nro_libro LIKE CONCAT('{base_con_guion}', '_%') THEN
+                                        CAST(TRIM(SUBSTRING_INDEX(nro_libro, '_', -1)) AS UNSIGNED)
+                                    ELSE 0
+                                END
+                            ), 0) as max_sufijo
+                        FROM `SIU-SIUM`.mig_actas_examen
+                        WHERE _idfacultad = {idfacultad}
+                        AND (
+                            nro_libro LIKE CONCAT('{base_con_espacio}', ' %')
+                            OR nro_libro LIKE CONCAT('{base_con_guion}', '_%')
+                        )
+                    """)
+
+                    result = cursor.fetchone()
+                    max_sufijo = result['max_sufijo'] if result and result['max_sufijo'] else 0
+                    sufijo_disponible = max_sufijo + 1
+
+                    # Insertar en la tabla temporal
+                    cursor.execute("""
+                        INSERT INTO tmp_sufijos_disponibles
+                        VALUES (%s, %s, %s)
+                    """, (
+                        escala['nro_libro_base'],
+                        escala['escala_nota'],
+                        sufijo_disponible
+                    ))
+
+                self.conexion.commit()
+                print(f"  Sufijos calculados para todas las escalas.")
+
+                # PASO 6: Actualizar todos los registros que coincidan con libro_base y escala
+                cursor.execute(f"""
+                    UPDATE `SIU-SIUM`.mig_actas_examen a
+                    JOIN tmp_sufijos_disponibles s ON
+                        a.nro_libro_base = s.nro_libro_base
+                        AND a.escala_nota = s.escala_nota
+                    SET a.nro_libro_nuevo = CONCAT(
+                        s.nro_libro_base,
+                        ' ',
+                        LPAD(s.sufijo_disponible, 3, '0')
+                    )
+                    WHERE a._idfacultad = {idfacultad}
+                """)
+
+                filas_afectadas = cursor.rowcount
                 self.conexion.commit()
 
-                # 3. Limpiamos -000
+                # PASO 7: Aplicar los nuevos números de libro manteniendo el separador original
                 cursor.execute(f"""
-                                update `SIU-SIUM`.mig_actas_examen set 
-                                nro_libro = REPLACE(nro_libro , '-000','')
-                                where _idfacultad  = {idfacultad}
-                                and nro_libro like '%-000'
-                                """)
+                    UPDATE `SIU-SIUM`.mig_actas_examen
+                    SET nro_libro =
+                        CASE
+                            WHEN nro_libro LIKE '%\\_%' THEN REPLACE(nro_libro_nuevo, ' ', '_')
+                            ELSE nro_libro_nuevo
+                        END
+                    WHERE _idfacultad = {idfacultad}
+                    AND nro_libro_nuevo IS NOT NULL
+                """)
                 self.conexion.commit()
 
-                # 4. quitamos -
+                # PASO 8: Limpiar columnas temporales
                 cursor.execute(f"""
-                                update `SIU-SIUM`.mig_actas_examen set 
-                                nro_libro = REPLACE(nro_libro , '-',' ')
-                                where _idfacultad  = {idfacultad}
-                                and nro_libro like '%-%'
-                                """)
+                    UPDATE `SIU-SIUM`.mig_actas_examen
+                    SET nro_libro_temp = NULL, nro_libro_base = NULL, nro_libro_nuevo = NULL
+                    WHERE _idfacultad = {idfacultad}
+                """)
                 self.conexion.commit()
 
-                # 5. quitamos _
+                print(f"  - Sufijos agregados a nro_libro: {filas_afectadas} registros actualizados")
+
+                # PASO 9: VERIFICACIÓN - Mostrar ejemplos de libros con múltiples escalas
                 cursor.execute(f"""
-                                update `SIU-SIUM`.mig_actas_examen set 
-                                nro_libro = REPLACE(nro_libro , '_',' ')
-                                where _idfacultad  = {idfacultad}
-                                """)
-                self.conexion.commit()
-                
-                print(f"Datos insertados en mig_actas_examen_detalle: {cursor.rowcount} registros para el idfacultad  {idfacultad}")
+                    SELECT
+                        nro_acta,
+                        nro_libro,
+                        _libro,
+                        _folio,
+                        actividad_codigo,
+                        fecha,
+                        escala_nota,
+                        _nota,
+                        _mejora__otra_escala
+                    FROM `SIU-SIUM`.mig_actas_examen
+                    WHERE _idfacultad = {idfacultad}
+                    AND REPLACE(nro_libro, '_', ' ') IN (
+                        SELECT DISTINCT nro_libro_base
+                        FROM tmp_grupos_multiples_escalas
+                    )
+                    ORDER BY _libro, escala_nota, fecha
+                    LIMIT 40
+                """)
+
+                ejemplos = cursor.fetchall()
+                if ejemplos:
+                    print("\n  Ejemplos de actas con múltiples escalas:")
+                    for e in ejemplos:
+                        print(f"    Acta {e['nro_acta']}: '{e['nro_libro']}' (Libro orig: {e['_libro']}, Folio: {e['_folio']}, Escala: {e['escala_nota']}, Nota: {e['_nota']}, Fecha: {e['fecha']})")
+
                 return True
-            
+
         except Error as e:
-            print(f"Error al cargar datos detalle completos: {e}")
+            print(f"Error al modificar nro_libro: {e}")
             return False
-        except Exception as e:
-            print(f"Error inesperado: {e}")
-            return False
-
-
-
 
     def cargar_datos_detalle_completo(self,idfacultad):
         """Carga TODOS los datos desde mig_actas_examen a mig_actas_examen_detalle sin filtrar por facultad"""
@@ -675,11 +1033,15 @@ class MigradorActasExamen:
 
                     self.modificar_nro_libro_para_diferentes_actas(self.facultades[facultad]['id'])
 
+                   
+
                     self.actualizar_resultado_ausentes(self.facultades[facultad]['id'])
 
                     self.actualizar_aprobados(facultad)
 
-                    self.actualizar_escala_nota_no_numerica(facultad)
+                    self.quitar_guion_bajo(self.facultades[facultad]['id'])
+
+                    # self.actualizar_escala_nota_no_numerica(facultad)
 
                     self.cargar_datos_detalle_completo(self.facultades[facultad]['id'])
 
