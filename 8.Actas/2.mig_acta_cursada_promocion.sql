@@ -919,5 +919,5 @@ select
 	x.propuesta = mig_acta_cursada_promocion.propuesta ) as existe_en_mig_alumnos
 from
 	`SIU-SIUM`.mig_acta_cursada_promocion
-	where _IDFacultad  = 1
+	where _IDFacultad  = 2
 	

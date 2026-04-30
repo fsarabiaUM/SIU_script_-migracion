@@ -22,7 +22,7 @@ conexion = pymysql.connect(
 #     'fiadm': 1
 # }
 FACULTADES = { 
-     'fcmadm': 14
+      'fcjsadm': 3
  }
 
 def limpiar_tabla_insc_cursada(conexion,facultad_id):
@@ -36,7 +36,7 @@ def limpiar_tabla_insc_cursada(conexion,facultad_id):
         print(f"Error al limpiar la tabla mig_insc_cursada: {e}")
         conexion.rollback()
 
-def insertar_inscripciones_cursada(conexion, facultad, facultad_id,id_lectivo=36):
+def insertar_inscripciones_cursada(conexion, facultad, facultad_id,id_lectivo=37):
     """Inserta datos de inscripciones a cursada desde todas las facultades"""
     try:
         with conexion.cursor() as cursor:
@@ -116,8 +116,8 @@ if __name__ == "__main__":
             # Limpiar tabla antes de insertar
             limpiar_tabla_insc_cursada(conexion,facultad_id)
             
-            # Insertar datos para el lectivo 36 (puede cambiarse este parámetro)
-            insertar_inscripciones_cursada(conexion,facultad, facultad_id, id_lectivo=36)
+            # Insertar datos para el lectivo 37 (puede cambiarse este parámetro)
+            insertar_inscripciones_cursada(conexion,facultad, facultad_id, id_lectivo=37)
             
             
         finally:

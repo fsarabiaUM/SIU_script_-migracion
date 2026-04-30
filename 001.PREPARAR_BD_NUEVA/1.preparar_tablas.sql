@@ -1,10 +1,11 @@
-create table `SIU-SIUM`.SIUM_fiadm_regularidad select * from fiadm.regularidad;
-create table `SIU-SIUM`.SIUM_fiadm_inscripcion select * from fiadm.inscripcion ;
-create table `SIU-SIUM`.SIUM_fiadm_calificacion select * from fiadm.calificacion;
+create table `SIU-SIUM`.SIUM_fiadm_regularidad select * from fiadm.regularidad  where fecha > '2025-01-01' ;
 
-create table `SIU-SIUM`.SIUM_fceadm_regularidad select * from fceadm.regularidad;
-create table `SIU-SIUM`.SIUM_fceadm_inscripcion select * from fceadm.inscripcion ;
-create table `SIU-SIUM`.SIUM_fceadm_calificacion select * from fceadm.calificacion;
+create table `SIU-SIUM`.SIUM_fiadm_inscripcion select * from fiadm.inscripcion  where fecha > '2025-01-01';
+create table `SIU-SIUM`.SIUM_fiadm_calificacion select * from fiadm.calificacion  where fecha > '2025-01-01';
+
+create table `SIU-SIUM`.SIUM_fceadm_regularidad select * from fceadm.regularidad where fecha > '2025-01-01' ; 
+create table `SIU-SIUM`.SIUM_fceadm_inscripcion select * from fceadm.inscripcion  where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fceadm_calificacion select * from fceadm.calificacion where fecha > '2025-01-01' ;
 
 create table `SIU-SIUM`.SIUM_fcjsadm_regularidad select * from fcjsadm.regularidad;
 create table `SIU-SIUM`.SIUM_fcjsadm_inscripcion select * from fcjsadm.inscripcion ;
@@ -14,13 +15,13 @@ create table `SIU-SIUM`.SIUM_fauadm_regularidad select * from fauadm.regularidad
 create table `SIU-SIUM`.SIUM_fauadm_inscripcion select * from fauadm.inscripcion ;
 create table `SIU-SIUM`.SIUM_fauadm_calificacion select * from fauadm.calificacion;
 
-create table `SIU-SIUM`.SIUM_fcmadm_regularidad select * from fcmadm.regularidad;
-create table `SIU-SIUM`.SIUM_fcmadm_inscripcion select * from fcmadm.inscripcion ;
-create table `SIU-SIUM`.SIUM_fcmadm_calificacion select * from fcmadm.calificacion;
+create table `SIU-SIUM`.SIUM_fcmadm_regularidad select * from fcmadm.regularidad where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fcmadm_inscripcion select * from fcmadm.inscripcion  where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fcmadm_calificacion select * from fcmadm.calificacion where fecha > '2025-01-01' ;
 
-create table `SIU-SIUM`.SIUM_fcsadm_regularidad select * from fcsadm.regularidad;
-create table `SIU-SIUM`.SIUM_fcsadm_inscripcion select * from fcsadm.inscripcion ;
-create table `SIU-SIUM`.SIUM_fcsadm_calificacion select * from fcsadm.calificacion;
+create table `SIU-SIUM`.SIUM_fcsadm_regularidad select * from fcsadm.regularidad where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fcsadm_inscripcion select * from fcsadm.inscripcion  where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fcsadm_calificacion select * from fcsadm.calificacion where fecha > '2025-01-01' ;
 
 
 
@@ -107,57 +108,7 @@ ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad ADD `_idplan_inscripcion` INT NUL
 ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad ADD `_idcarrera_inscripcion` INT NULL;
 ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad ADD `_geo_inscripcion` INT NULL;
 
-
-
-ALTER TABLE `SIU-SIUM`.SIUM_fiadm_calificacion ADD `inscripcion_plan` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fiadm_calificacion ADD `inscripcion_carrera` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fiadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fceadm_calificacion ADD `inscripcion_plan` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fceadm_calificacion ADD `inscripcion_carrera` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fceadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion ADD `inscripcion_plan` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion ADD `inscripcion_carrera` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fauadm_calificacion ADD `inscripcion_plan` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fauadm_calificacion ADD `inscripcion_carrera` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fauadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fcmadm_calificacion ADD `inscripcion_plan` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcmadm_calificacion ADD `inscripcion_carrera` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcmadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_calificacion ADD `inscripcion_plan` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_calificacion ADD `inscripcion_carrera` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_calificacion ADD `inscripcion_idlectivo` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fiadm_regularidad ADD `_idplan_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fiadm_regularidad ADD `_idcarrera_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fiadm_regularidad ADD `_geo_inscripcion` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fceadm_regularidad ADD `_idplan_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fceadm_regularidad ADD `_idcarrera_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fceadm_regularidad ADD `_geo_inscripcion` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_regularidad ADD `_idplan_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_regularidad ADD `_idcarrera_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcjsadm_regularidad ADD `_geo_inscripcion` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fauadm_regularidad ADD `_idplan_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fauadm_regularidad ADD `_idcarrera_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fauadm_regularidad ADD `_geo_inscripcion` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fcmadm_regularidad ADD `_idplan_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcmadm_regularidad ADD `_idcarrera_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcmadm_regularidad ADD `_geo_inscripcion` INT NULL;
-
-ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad ADD `_idplan_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad ADD `_idcarrera_inscripcion` INT NULL;
-ALTER TABLE `SIU-SIUM`.SIUM_fcsadm_regularidad ADD `_geo_inscripcion` INT NULL;
-
-
+ 
 /*
 ALTER TABLE SIU_FCJSADM.calificacion ADD `inscripcion_plan`	INT NULL;
 ALTER TABLE SIU_FCJSADM.calificacion ADD `inscripcion_carrera` INT NULL;

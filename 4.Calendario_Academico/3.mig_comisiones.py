@@ -17,8 +17,8 @@ FACULTADES = {
     'fiadm': {'idfacultad':1,'migrar':False} ,
     'fceadm': {'idfacultad':5,'migrar':False},
     'fcjsadm': {'idfacultad':3,'migrar':False},
-    'fauadm': {'idfacultad':2,'migrar':False},
-    'fcsadm': {'idfacultad':4,'migrar':True},
+    'fauadm': {'idfacultad':2,'migrar':True},
+    'fcsadm': {'idfacultad':4,'migrar':False},
     'fcmadm': {'idfacultad':14,'migrar':False}
 }
 
@@ -157,9 +157,15 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 1 AND `_idplan` = 10 AND `_idcarrera` = 4) OR      
                 (`_idfacultad` = 2 AND `_idplan` = 4 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 6 AND `_idcarrera` = 2) OR 
+
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 3) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 4) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 2) OR
+                           
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 3) OR 
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 4) OR 
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 2) OR
+                           
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 1) OR
                 (`_idfacultad` = 3 AND `_idplan` = 6 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 3 AND `_idplan` = 4 AND `_idcarrera` = 2) OR 
@@ -173,10 +179,10 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 14 AND `_idplan` = 1 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 14 AND `_idplan` = 2 AND `_idcarrera` = 2) OR 
                 (`_idfacultad` = 14 AND `_idplan` = 5 AND `_idcarrera` = 1) OR
-                            (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4)  OR
-                            (`_idfacultad` = 4 AND `_idplan` = 6 AND `_idcarrera` = 1)  OR
-                            (`_idfacultad` = 4 AND `_idplan` = 7 AND `_idcarrera` = 1)  OR
-                            (`_idfacultad` = 4 AND `_idplan` = 9 AND `_idcarrera` = 1)   
+                (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4)  OR
+                (`_idfacultad` = 4 AND `_idplan` = 6 AND `_idcarrera` = 1)  OR
+                (`_idfacultad` = 4 AND `_idplan` = 7 AND `_idcarrera` = 1)  OR
+                (`_idfacultad` = 4 AND `_idplan` = 9 AND `_idcarrera` = 1)   
             )
             AND ubicacion = 0
             and `_idfacultad` = {idfacultad}            
@@ -219,9 +225,17 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 1 AND `_idplan` = 12 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 13) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 4 AND `_idcarrera` = 1) OR 
+                           
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 3) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 4) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 2) OR 
+
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 3) OR 
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 4) OR 
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 2) OR 
+                           
+
+
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 1) OR
                 (`_idfacultad` = 3 AND `_idplan` = 6 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 3 AND `_idplan` = 4 AND `_idcarrera` = 2) OR 
@@ -272,15 +286,20 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 13) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 4 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
+
                 (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 2) OR 
-                (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 3) OR
+                (`_idfacultad` = 2 AND `_idplan` = 5 AND `_idcarrera` = 3) OR                                        
+
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 2) OR 
+                (`_idfacultad` = 2 AND `_idplan` = 12 AND `_idcarrera` = 3) OR
                 (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 3) OR 
                 (`_idfacultad` = 4 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2)  OR
                     (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4)  OR
                     (`_idfacultad` = 4 AND `_idplan` = 6 AND `_idcarrera` = 1)  OR
                     (`_idfacultad` = 4 AND `_idplan` = 7 AND `_idcarrera` = 1)  OR
-                    (`_idfacultad` = 4 AND `_idplan` = 9 AND `_idcarrera` = 1)   
+                    (`_idfacultad` = 4 AND `_idplan` = 9 AND `_idcarrera` = 1)  OR
+                             (`_idfacultad` = 3 AND `_idplan` = 7 AND `_idcarrera` = 1) 
             )
             AND ubicacion = 0
             and `_idfacultad` = {idfacultad}     
@@ -362,7 +381,7 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                     (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2) OR 
                     (`_idfacultad` = 4 AND `_idplan` = 3 AND `_idcarrera` = 1) OR 
                     (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 3) OR 
-                            (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4) OR 
+                    (`_idfacultad` = 4 AND `_idplan` = 1 AND `_idcarrera` = 4) OR 
                     (`_idfacultad` = 4 AND `_idplan` = 5 AND `_idcarrera` = 1) OR 
                     (`_idfacultad` = 4 AND `_idplan` = 8 AND `_idcarrera` = 2)   
             )

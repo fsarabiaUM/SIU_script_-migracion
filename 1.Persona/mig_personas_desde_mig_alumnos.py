@@ -328,35 +328,7 @@ def consultar_insertar(conexion, idfacultad, dbfacultad):
         if conexion.open:
             cursor = conexion.cursor()
             # Realizar la consulta
-
-            # sql1=  f"""
-            #         INSERT IGNORE INTO `SIU-SIUM`.mig_personas (apellido, nombres, sexo, fecha_nacimiento, nacionalidad, pais_documento, tipo_documento, nro_documento,   es_colegio_extranjero )
-            #         select  tabla_persona.* from 
-            #         (SELECT
-            #         persona.Apellido as apellido,
-            #         persona.nombre as nombres,
-            #         persona.Sexo as sexo,
-            #         COALESCE ( (select fecha from {dbfacultad}.nacimiento where Nci_Fac_ID = inscripcion.idfacultad  and nacimiento.iddocumento  = inscripcion.iddocumento  and  nacimiento.IDTipoDoc = inscripcion.IDTipoDoc  limit 1) ,'1901-01-01') AS fecha_nacimiento,
-            #         COALESCE( (select Nac_Araucano from {dbfacultad}.nacimiento left join {dbfacultad}.nacionalidad on nacimiento.Nci_Fac_ID  = nacionalidad.Nac_Fac_ID and nacimiento.IDNacionalidad  = nacionalidad.IDNacionalidad  where nacimiento.Nci_Fac_ID = (SELECT idfacultad FROM {dbfacultad}.facultad LIMIT 1)  and nacimiento.IDDocumento  =  persona.IDDocumento and nacimiento.IDTipoDoc = persona.idtipodoc limit 1),'54') AS nacionalidad,
-            #         '54' AS pais_documento,
-            #         doc.id_siu AS tipo_documento,
-            #         persona.IDDocumento AS nro_documento,
-            #         'N'
-            #         FROM
-            #         {dbfacultad}.inscripcion
-            #         left JOIN {dbfacultad}.persona ON inscripcion.IDDocumento = persona.IDDocumento AND inscripcion.IDTipoDoc = persona.IDTipoDoc
-            #         LEFT JOIN `SIU-SIUM`.documento doc ON inscripcion.IDTipoDoc = doc.id_sium       
-            #         WHERE
-            #         inscripcion.IDLectivo in (37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11)
-            #         AND inscripcion.idfacultad = (SELECT idfacultad FROM {dbfacultad}.facultad LIMIT 1)
-            #           order by inscripcion.IDLectivo  desc  
-            #         ) as tabla_persona
-            #         left join `SIU-SIUM`.mig_personas on 
-            #         tabla_persona.tipo_documento = mig_personas.tipo_documento 
-            #         and tabla_persona.nro_documento = mig_personas.nro_documento 
-            #         where mig_personas.nro_documento  is null
-                  
-            # """
+ 
 
             sql1=  f"""
                     INSERT IGNORE INTO `SIU-SIUM`.mig_personas (apellido, nombres, sexo, fecha_nacimiento, nacionalidad, pais_documento, tipo_documento, nro_documento, es_colegio_extranjero )
@@ -392,7 +364,7 @@ def consultar_insertar(conexion, idfacultad, dbfacultad):
             conexion.commit()
 
 
-            # eliminar_ya_cargados(conexion) 
+            eliminar_ya_cargados(conexion) 
 
 
             sql1=  "update `SIU-SIUM`.mig_personas set sexo = 'F'  where  not sexo  in ('F','M') "

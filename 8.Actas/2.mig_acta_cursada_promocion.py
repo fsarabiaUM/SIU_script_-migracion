@@ -13,7 +13,7 @@ class MigradorActas:
         # }
 
         self.facultades = {
-              'FCS': {'id': 4, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad','schema':'fcsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion'}
+           'FAUD': {'id': 2, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad','schema':'fauadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion'}
         }
 
         try:
