@@ -6,50 +6,20 @@ import os
 import traceback
 from datetime import datetime
 
-
-
 FACULTADES = {
     'fiadm': {'procesar':False, 'db': 'fiadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fiadm_inscripcion','id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108 },
     'fceadm': {'procesar': False, 'db': 'fceadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion','id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 138, 'escala_despues': 108},
     'fcjsadm': {'procesar':False, 'db': 'fcjsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcjsadm_inscripcion','id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 138, 'escala_despues': 108},
-    'fauadm': {'procesar':True, 'db': 'fauadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion', 'id': 2, 'escala_unica': 108},
-    'fcmadm': {'procesar':False, 'db': 'fcmadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
+    'fauadm': {'procesar':False, 'db': 'fauadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion', 'id': 2, 'escala_unica': 108},
+    'fcmadm': {'procesar':True, 'db': 'fcmadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
     'fcsadm': {'procesar':False, 'db': 'fcsadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'id': 4, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108}
 }
-
 
 def eliminarRegistros(idlectivo , idfacultad):
     cursor = conexion.cursor()
     sql = "delete from `SIU-SIUM`.mig_alumnos  where  ID_LECTIVO_SIUM = '"+ str(idlectivo) + "' and `_idfacultad` = %s  "
     cursor.execute(sql,(idfacultad))
     print("--- Eliminar mig_alumnos !!!! ")
-
-# def obtenerPrimeraFechaInscripcionCarreraActual(conexion, facultad, idfacultad, iddocumento, idtipodoc, idplan, idcarrera,idlectivo):
-#     cursor = conexion.cursor()
-#     consulta = """
-#         SELECT  
-#             inscripcion.fecha  as fecha_inscripcion 
-#         FROM 
-#             """ + facultad + """.inscripcion
-#         WHERE 
-#             inscripcion.IDFacultad = """ + str(idfacultad) + """ 
-#             AND inscripcion.IDDocumento = """ + str(iddocumento) + """ 
-#             AND inscripcion.idtipodoc = """ + str(idtipodoc) + """
-#             AND Ins_Pla_ID = """ + str(idplan) + """ 
-#             AND Ins_Car_ID = """ + str(idcarrera) + """
-#             and inscripcion.idlectivo <= """+ idlectivo +"""
-#             and inscripcion.idlectivo >= 11 
-#         ORDER BY inscripcion.fecha ASC LIMIT 1"""
-#     # print(consulta)
-#     cursor.execute(consulta)
-#     resultado = cursor.fetchone()
-#     fecha_inscripcion = ""
-
-#     if resultado:
-#         fecha_inscripcion = resultado['fecha_inscripcion']
-
-#     return fecha_inscripcion
- 
 
 def obtenerPrimeraOcurrenciaCambioDePlan(conexion, facultad, idfacultad, iddocumento, idtipodoc, idplan, idcarrera,idlectivo,tabla_inscripcion):
     cursor = conexion.cursor()
@@ -93,9 +63,6 @@ def obtenerPrimeraOcurrenciaCambioDePlan(conexion, facultad, idfacultad, iddocum
             break
 
     return nuevo_plan, nuevo_plan_fecha
-    
-
- 
 
 def obtenerfechaPrimeraInscripcionCarreraLectivo(conexion, facultad, idfacultad, iddocumento, idtipodoc, idplan, idcarrera,idlectivo,tabla_inscripcion):
     cursor = conexion.cursor()
@@ -138,9 +105,6 @@ def obtenerfechaPrimeraInscripcionCarreraLectivo(conexion, facultad, idfacultad,
         fecha = -100
 
     return idlectivo , fecha
-
- 
-
 
 def obtenerfechaPrimeraInscripcionCarrera(conexion, facultad, idfacultad, iddocumento, idtipodoc, idplan, idcarrera,idlectivo,tabla_inscripcion):
     cursor = conexion.cursor()
@@ -196,7 +160,6 @@ def copiarRegistrosUnicosATablaParaSiu(conexion,idfacultad):
                """
     cursor.execute(consulta)
 
-
 def buscarDatosEgresados(conexion,idfacultad,dbFacultad):
     cursor = conexion.cursor()
     try:
@@ -236,7 +199,6 @@ def buscarDatosEgresados(conexion,idfacultad,dbFacultad):
                         WHERE a._idfacultad = {idfacultad};
                         """
         
-        # Ejecutar las consultas por separado
         cursor.execute(consulta_titentrega)
         cursor.execute(consulta_alu_carrera)
 
@@ -249,7 +211,6 @@ def buscarDatosEgresados(conexion,idfacultad,dbFacultad):
         cursor.execute(consulta)
         conexion.commit()
     except Exception as e:
-        # Si hay error, hacer rollback para deshacer cambios
         print(f"Error durante la actualización de buscarDatosEgresados: {e}")
 
 def eliminarRegistrosQueNoSonPrimerAño(conexion,idfacultad):
@@ -263,13 +224,11 @@ def eliminarRegistrosQueNoSonPrimerAño(conexion,idfacultad):
 def actualizarFechaPlanActual(conexion,idfacultad):
     cursor = conexion.cursor()
     consulta = """
-                update `SIU-SIUM`.mig_alumnos set plan_version_actual_fecha = '1901-01-01'  where plan_version_ingreso  <> -100  
-                and plan_version_actual_fecha  = fecha_inscripcion  and `_idfacultad` = %s
- 
+                 update `SIU-SIUM`.mig_alumnos set plan_version_actual_fecha = '1901-01-01'  where plan_version_ingreso  <> -100  
+                 and plan_version_actual_fecha  = fecha_inscripcion  and `_idfacultad` = %s
     """
     cursor.execute(consulta,(idfacultad))
     conexion.commit()
-
 
 def obtenerPlanSiuDesdePropuesta(conexion,  idfacultad, idplan, idcarrera):
     cursor = conexion.cursor()
@@ -278,9 +237,7 @@ def obtenerPlanSiuDesdePropuesta(conexion,  idfacultad, idplan, idcarrera):
         where idfacultad  = '""" + str(idfacultad) + """'
         and id_plan   = '""" + str(idplan) + """' 
         and idcarrera = '""" + str(idcarrera) + """'
-
         """
-    # print(consulta)
     cursor.execute(consulta)
     filas = cursor.fetchall()
     primera_fila = None
@@ -289,86 +246,6 @@ def obtenerPlanSiuDesdePropuesta(conexion,  idfacultad, idplan, idcarrera):
         primera_fila = filas[0]
          
     return primera_fila
-
- 
-
-def obtenerPlanSiuLectivoActual(conexion, facultad, idfacultad, iddocumento, idtipodoc, idplan, idcarrera,idlectivo,tabla_inscripcion):
-    cursor = conexion.cursor()
-    consulta = """
-        SELECT 
-            Lec_Reducido, carrera_siu, plan_siu  , nombre_carrera, vinculo, 
-            DATE_FORMAT(inscripcion.fecha, '%Y-%m-%d') as fecha_inscripcion,
-            inscripcion.ins_car_id
-        FROM 
-           """ + tabla_inscripcion + """ as inscripcion
-        INNER JOIN """ + facultad + """.lectivo 
-            ON inscripcion.IDLectivo = lectivo.IDLectivo
-        INNER JOIN `SIU-SIUM`.propuesta 
-            ON inscripcion.IDFacultad = propuesta.idfacultad
-            AND inscripcion.Ins_Pla_ID = propuesta.id_plan 
-            AND inscripcion.Ins_Car_ID = propuesta.idcarrera
-        WHERE 
-            inscripcion.IDFacultad = """ + str(idfacultad) + """ 
-            AND inscripcion.IDDocumento = """ + str(iddocumento) + """ 
-            AND inscripcion.idtipodoc = """ + str(idtipodoc) + """
-            and inscripcion.idlectivo  = """ + str(idlectivo) + """
-        ORDER BY inscripcion.fecha ASC 
-        """
-    # print(consulta)
-   
-    cursor.execute(consulta)
-    filas = cursor.fetchall()
-    primera_fila = None
-     
-
-    if filas:
-        primera_fila = filas[0]
-         
-
-
-    return primera_fila 
-
- 
-
-def obtenerPlanSiu(conexion, facultad, idfacultad, iddocumento, idtipodoc, idplan, idcarrera,tabla_inscripcion):
-    cursor = conexion.cursor()
-    consulta = """
-        SELECT 
-            Lec_Reducido, carrera_siu, plan_siu  ,
-            nombre_carrera, vinculo, 
-            DATE_FORMAT(inscripcion.fecha, '%Y-%m-%d') as fecha_inscripcion, 
-            inscripcion.ins_car_id
-        FROM 
-            """ + tabla_inscripcion + """ as inscripcion
-        INNER JOIN """ + facultad + """.lectivo 
-            ON inscripcion.IDLectivo = lectivo.IDLectivo
-        INNER JOIN `SIU-SIUM`.propuesta 
-            ON inscripcion.IDFacultad = propuesta.idfacultad
-            AND inscripcion.Ins_Pla_ID = propuesta.id_plan 
-            AND inscripcion.Ins_Car_ID = propuesta.idcarrera
-        WHERE 
-            inscripcion.IDFacultad = """ + str(idfacultad) + """ 
-            AND inscripcion.IDDocumento = """ + str(iddocumento) + """ 
-            AND inscripcion.idtipodoc = """ + str(idtipodoc) + """
-            AND vinculo = 
-                (SELECT vinculo FROM `SIU-SIUM`.propuesta s 
-                WHERE s.IDFacultad =  """ + str(idfacultad) + """ 
-                AND s.id_plan = """ + str(idplan) + """ 
-                AND s.idcarrera = """ + str(idcarrera) + """)
-        ORDER BY inscripcion.fecha ASC 
-        """
-    cursor.execute(consulta)
-    filas = cursor.fetchall()
-    primera_fila = None
-    ultima_fila = None
-
-    if filas:
-        primera_fila = filas[0]
-        ultima_fila = filas[-1]
-
-
-    return primera_fila, ultima_fila
-
 
 class Alumno:
     def __init__(self, legajo, tipo_documento, nro_documento, propuesta, plan_version_ingreso,
@@ -403,8 +280,6 @@ class Alumno:
         self.egre_promedio_sin_aplazos = egre_promedio_sin_aplazos
         self.egre_observaciones = egre_observaciones
 
- 
-
 conexion = pymysql.connect(
     host='tales.um.edu.ar',
     user='root',
@@ -423,13 +298,10 @@ for facultad_key, facultad_data in FACULTADES.items():
     try:
         if facultad_data['procesar']:
 
-            for lectivo_actual in range(37, 10, -1):  # Recorre desde 36 hasta 25, decrementando en 1    
-                #for lectivo_actual in [36]:  # Recorre desde 35 hasta 10, decrementando en 1    
-                # Lista de facultades
+            for lectivo_actual in range(37, 10, -1):    
             
                 eliminarRegistros(lectivo_actual,_idfacultad)
                 with conexion.cursor() as cursor:
-                    # for dbfacultad in facultades:
                     sql_query_2 = f"""
                         SELECT 
                             inscripcion.IDFacultad, inscripcion.IDDocumento, inscripcion.IDTipoDoc, 
@@ -449,7 +321,6 @@ for facultad_key, facultad_data in FACULTADES.items():
                             AND inscripcion.idfacultad = (SELECT idfacultad FROM {dbfacultad}.facultad LIMIT 1) 
                             and inscripcion.idlectivo = {lectivo_actual}  
                     """
-                    # print(sql_query_2)
                     
                     cursor.execute(sql_query_2)
                     resultados_2 = cursor.fetchall()
@@ -467,12 +338,6 @@ for facultad_key, facultad_data in FACULTADES.items():
                         fecha_inscripcion = resultado_2["fecha_inscripcion"]
                         ubicacion = resultado_2["ubicacion"]
 
-                        # primera_fila, ultima_fila = obtenerPlanSiu(conexion, dbfacultad, IDFacultad, IDDocumento, IDTipoDoc, ALe_Pla_ID, ALe_Car_ID)
-                        # como eliminamos todos los registros que no sean el primero, buscar el primer registro no tiene mucho sentido  
-                        # Procedemos a obtener  la carrera y plan siu de la matriculacion actual
-                        #datosPlanCarreraSiu =  obtenerPlanSiuLectivoActual(conexion, dbfacultad, IDFacultad, IDDocumento, IDTipoDoc, ALe_Pla_ID, ALe_Car_ID,lectivo_actual)
-                        
-                        
                         datosPlanCarreraSiu =  obtenerPlanSiuDesdePropuesta(conexion,  IDFacultad,ALe_Pla_ID , ALe_Car_ID)
 
                         try:
@@ -481,30 +346,13 @@ for facultad_key, facultad_data in FACULTADES.items():
                             print(f"Error al ejecutar la consulta1: {IDDocumento} {IDTipoDoc} {IDFacultad} {ALe_Pla_ID} {ALe_Car_ID}")
                             plan_version_ingresoX = "-100"
 
-
                         try:
                             propuestaX = datosPlanCarreraSiu["carrera_siu"]
                         except Exception as e:
                             print(f"Error al ejecutar la consulta3: {IDDocumento} {IDTipoDoc} {IDFacultad} {ALe_Pla_ID} {ALe_Car_ID}")
                             propuestaX = "-" + str(ALe_Car_ID) + ""
 
-
-                        # try:
-                        #     plan_version_actualX = ultima_fila["plan_siu"]
-                        # except Exception as e:
-                        #     # print(f"Error al ejecutar la consulta2: {IDDocumento} {IDTipoDoc} {IDFacultad} {ALe_Pla_ID} {ALe_Car_ID}")
-                        #     plan_version_actualX = "-" + str(ALe_Pla_ID) + ""
-
-                        # try:
-                        #     plan_version_actual_fechaX = obtenerPrimeraFechaInscripcionCarreraActual(conexion, dbfacultad, IDFacultad, IDDocumento, IDTipoDoc, ALe_Pla_ID, ALe_Car_ID,lectivo_actual)
-                        # except Exception as e:
-                        #     # print(f"Error al ejecutar la consulta4: {IDDocumento} {IDTipoDoc}  {IDFacultad} {ALe_Pla_ID} {ALe_Car_ID}")
-                        #     plan_version_actual_fechaX = obtenerfechaPrimeraInscripcionCarrera(conexion, dbfacultad, IDFacultad, IDDocumento, IDTipoDoc, ALe_Pla_ID, ALe_Car_ID,lectivo_actual)
-
-                        # buscamos el proximo cambio de plan 
-
-
-                        try:                                                             
+                        try:                                                                     
                             nuevo_plan, nuevo_plan_fecha =  obtenerPrimeraOcurrenciaCambioDePlan(conexion, dbfacultad, IDFacultad, IDDocumento, IDTipoDoc, ALe_Pla_ID, ALe_Car_ID,lectivo_actual,tabla_inscripcion)
                             plan_version_actualX = nuevo_plan
                             plan_version_actual_fechaX = nuevo_plan_fecha
@@ -518,7 +366,19 @@ for facultad_key, facultad_data in FACULTADES.items():
                         if(plan_version_actualX ==""):
                             plan_version_actualX = -1000
                             plan_version_actual_fechaX = "1901-01-01"
+                        
                         xxidlectivo , xxfecha = obtenerfechaPrimeraInscripcionCarreraLectivo(conexion, dbfacultad, IDFacultad, IDDocumento, IDTipoDoc, ALe_Pla_ID, ALe_Car_ID,lectivo_actual,tabla_inscripcion)
+
+                           # ===============================================================
+                        # ===============================================================
+                        if IDFacultad == 14:
+                            if xxidlectivo >= 34:
+                                plan_version_ingresoX = 143
+                                propuestaX = 5
+                            else:
+                                plan_version_ingresoX = 219
+                                propuestaX = 5
+                        # ===============================================================
 
                         print(f" IDDocumento {IDDocumento} xxidlectivo {xxidlectivo}  xxfecha {xxfecha} " )
 
@@ -534,9 +394,7 @@ for facultad_key, facultad_data in FACULTADES.items():
                             modalidad="P",
                             regular="S",
                             calidad="A",
-                            # anio_academico=anio_academico,
                             anio_academico=xxfecha,
-                            # fecha_inscripcion=fecha_inscripcion,
                             fecha_inscripcion=obtenerfechaPrimeraInscripcionCarrera(conexion, dbfacultad, IDFacultad, IDDocumento, IDTipoDoc, ALe_Pla_ID, ALe_Car_ID,lectivo_actual,tabla_inscripcion),
                             estado_inscripcion="A",
                             noreg_anio_academico=None,
@@ -579,12 +437,12 @@ for facultad_key, facultad_data in FACULTADES.items():
                 print("Datos insertados en la tabla mig_alumnos correctamente.")
 
                 actualizarFechaPlanActual(conexion,_idfacultad)
-                eliminarRegistrosQueNoSonPrimerAño(conexion,_idfacultad,)
+                eliminarRegistrosQueNoSonPrimerAño(conexion,_idfacultad)
                 copiarRegistrosUnicosATablaParaSiu(conexion,_idfacultad)
                 buscarDatosEgresados(conexion,_idfacultad,dbFacultad)
                 conexion.commit()
                 print("actualizar fecha plan actual")
-    except Exception as e:  # Captura cualquier otro tipo de excepción
+    except Exception as e:
         print(f"Ocurrió un error inesperado: {e}")   
     
 conexion.close()
@@ -592,54 +450,4 @@ fin = datetime.now()
 
 print(f"Inicio: {inicio}")
 print(f"Fin: {fin}")
-print(f"Duración: {fin - inicio}")   
-
-
-
-
-
-
-
-
-
-
-
-
-
-# select
-# 	legajo,
-# 	tipo_documento,
-# 	nro_documento,
-# 	propuesta,
-# 	plan_version_ingreso,
-# 	plan_version_actual,
-# 	plan_version_actual_fecha,
-# 	ubicacion,
-# 	modalidad,
-# 	regular,
-# 	calidad,
-# 	anio_academico,
-# 	DATE_FORMAT(fecha_inscripcion, '%d/%m/%Y') as fecha_inscripcion,
-# 	estado_inscripcion,
-# 	noreg_anio_academico,
-# 	noreg_fecha,
-# 	noreg_causa,
-# 	pasivo_fecha,
-# 	pasivo_motivo,
-# 	egre_titulo,
-# 	egre_fecha_egreso,
-# 	egre_nro_expediente,
-# 	egre_promedio,
-# 	egre_promedio_sin_aplazos,
-# 	egre_observaciones,
-# 	orientacion,
-# 	division,
-# 	ID_LECTIVO_SIUM,
-# 	ID_LECTIVO_MATRICULACION,
-# 	_idfacultad,
-# 	_idplan,
-# 	_idcarrera
-# from
-# 	mig_alumnos_para_SIU
-# where
-# 	_idfacultad = 1
+print(f"Duración: {fin - inicio}")

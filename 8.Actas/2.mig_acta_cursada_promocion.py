@@ -13,15 +13,15 @@ class MigradorActas:
         # }
 
         self.facultades = {
-           'FAUD': {'id': 2, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad','schema':'fauadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion'}
-        }
+         'FCM': {'id': 14, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad','schema':'fcmadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion'},
+         }
 
         try:
             self.conexion = mysql.connector.connect(
-                host=host,
-                user=user,
-                password=password,
-                database=database
+                host="192.168.1.3",
+                user="root",
+                password="qmzp1029",
+                database="fcsadm"
             )
             if self.conexion.is_connected():
                 print("Conexión exitosa a la base de datos")
