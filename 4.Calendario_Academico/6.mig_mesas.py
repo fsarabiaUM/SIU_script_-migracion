@@ -17,8 +17,8 @@ FACULTADES = {
     'fiadm': {'procesar':False, 'nombre': 'Facultad de Ingeniería', 'id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108},
     'fceadm': {'procesar': False, 'nombre': 'Facultad de Ciencias Económicas', 'id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 138, 'escala_despues': 108},
     'fcjsadm': {'procesar':False, 'nombre': 'Facultad de Ciencias Jurídicas y Sociales', 'id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 138, 'escala_despues': 108},
-    'fauadm': {'procesar':True, 'nombre': 'Facultad de Arquitectura y Urbanismo', 'id': 2, 'escala_unica': 108},
-    'fcmadm': {'procesar':False, 'nombre': 'Facultad de Ciencias Médicas', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
+    'fauadm': {'procesar':False, 'nombre': 'Facultad de Arquitectura y Urbanismo', 'id': 2, 'escala_unica': 108},
+    'fcmadm': {'procesar':True, 'nombre': 'Facultad de Ciencias Médicas', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
     'fcsadm': {'procesar':False, 'nombre': 'Facultad de Ciencias de la Salud', 'id': 4, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108}
 }
 

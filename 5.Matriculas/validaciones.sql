@@ -172,7 +172,10 @@ SELECT '8.1 - ALUMNO SIN PERSONA' as tipo_control,
        a._id, a.legajo, a.tipo_documento, a.nro_documento,
        'No existe en mig_personas' as detalle
 FROM mig_alumnos_para_SIU a
-LEFT JOIN mig_personas p 
+LEFT JOIN (
+select mp.tipo_documento , mp.nro_documento  from mig_personas mp 
+union select cmp.tipo_documento , cmp.nro_documento  from CARGADOS_mig_personas cmp 
+) p 
     ON a.tipo_documento = p.tipo_documento 
     AND a.nro_documento = p.nro_documento
 WHERE a._idfacultad = 4 AND p.nro_documento IS NULL;
