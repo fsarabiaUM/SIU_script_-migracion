@@ -8,7 +8,7 @@ class MigradorEquivalencias:
         self.facultades = {
                 'fceadm': {'id': 5,'sigla':'FCE','escalas': {'fecha_corte': '2014-10-29','antes': 138,'despues': 108},
                   'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion','tabla_regularidad': '`SIU-SIUM`.SIUM_fceadm_regularidad',
-                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion','para_migrar': False 
+                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion','para_migrar': True 
               },
              'fiadm': {'id': 1,'sigla':'FI','escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 },
                  'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad',
@@ -21,7 +21,7 @@ class MigradorEquivalencias:
               },
               'fcmadm': {'id': 14,'sigla':'FCM','escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108},
                   'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad',
-                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'para_migrar': True 
+                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'para_migrar': False 
               },
              'fcsadm': {
                  'id': 4,'sigla':'FCS','escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108},
@@ -167,7 +167,7 @@ class MigradorEquivalencias:
             pase_eq.PEq_Fac_ID = {facultad_id}
             AND calificacion_raiz.IDFacultad = {facultad_id}
           AND {schema}.lectivo.Lec_Reducido >= 2000
-          and  calificacion_raiz.fecha <='2026-03-30'
+           
         ORDER BY calificacion_raiz.fecha, calificacion_raiz.id
         """
 
@@ -273,7 +273,7 @@ left join {schema}.facultad facultad_raiz
 	on
 	calificacion_raiz.idfacultad = facultad_raiz.idfacultad
 where
-	lectivo.Lec_Reducido >= 2000 and fecha < '2026-03-30'
+	lectivo.Lec_Reducido >= 2000 
 	and calificacion_raiz.IDFacultad =  {facultad_id}
     and calificacion_raiz.Cal_Equivalencia  = 1
 order by

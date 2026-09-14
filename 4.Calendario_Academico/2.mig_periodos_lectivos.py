@@ -6,7 +6,7 @@ from pymysql import Error
 conexion = pymysql.connect(
     host='tales.um.edu.ar',
     user='root',
-    password='qmzp1029',
+    password='asdasdasdas',
     database='fcsadm',
     charset='utf8mb4',
     cursorclass=pymysql.cursors.DictCursor
@@ -14,12 +14,12 @@ conexion = pymysql.connect(
 
 # Diccionario de facultades
 FACULTADES = {
-    'fiadm': {'nombre':'Facultad de Ingeniería', 'migrar':False,'idfacultad':1},
-    'fceadm': {'nombre':'Facultad de Ciencias Económicas', 'migrar':False,'idfacultad':5},
-    'fcjsadm': {'nombre':'Facultad de Ciencias Jurídicas y Sociales', 'migrar':False,'idfacultad':3},
-    'fauadm': {'nombre':'Facultad de Arquitectura y Urbanismo', 'migrar':False,'idfacultad':2},
-    'fcsadm': {'nombre':'Facultad de Ciencias de la Salud', 'migrar':False,'idfacultad':4},
-    'fcmadm': {'nombre':'Facultad de Ciencias Médicas', 'migrar':True,'idfacultad':14}
+    # 'fiadm': {'nombre':'Facultad de Ingeniería', 'migrar':False,'idfacultad':1},
+    'fceadm': {'nombre':'Facultad de Ciencias Económicas', 'migrar':True,'idfacultad':5},
+    # 'fcjsadm': {'nombre':'Facultad de Ciencias Jurídicas y Sociales', 'migrar':False,'idfacultad':3},
+    # 'fauadm': {'nombre':'Facultad de Arquitectura y Urbanismo', 'migrar':False,'idfacultad':2},
+    # 'fcsadm': {'nombre':'Facultad de Ciencias de la Salud', 'migrar':False,'idfacultad':4},
+    # 'fcmadm': {'nombre':'Facultad de Ciencias Médicas', 'migrar':True,'idfacultad':14}
 }
 
 def limpiar_tabla_periodos_lectivos(conexion,idfacultad):
@@ -55,36 +55,36 @@ def generar_periodos_lectivos(conexion,facultad):
                     _idplan,
                     _idcarrera
                     )
-                    SELECT 
-                        RTRIM(LTRIM(CONCAT(mpla.nombre, ' ', tabla.carrera, '-', tabla.plan))) as nombre, 
-                        mpla.descripcion, 
-                        mpla.anio_academico, 
-                        mpla.periodo_generico, 
-                        mpla.fecha_inicio, 
-                        mpla.fecha_fin, 
-                        mpla.fecha_inicio_dictado, 
-                        mpla.fecha_fin_dictado, 
-                        mpla.fecha_tope_movimientos, 
-                        mpla.fecha_inactivacion, 
+                    SELECT
+                        RTRIM(LTRIM(CONCAT(mpla.nombre, ' ', tabla.carrera, '-', tabla.plan))) as nombre,
+                        mpla.descripcion,
+                        mpla.anio_academico,
+                        mpla.periodo_generico,
+                        mpla.fecha_inicio,
+                        mpla.fecha_fin,
+                        mpla.fecha_inicio_dictado,
+                        mpla.fecha_fin_dictado,
+                        mpla.fecha_tope_movimientos,
+                        mpla.fecha_inactivacion,
                         DATE_ADD( mpla.fecha_publicacion_comision,interval -1 DAY ) as fecha_publicacion_comision,
-                        tabla.idfacultad, 
+                        tabla.idfacultad,
                         tabla.idplan,
-                        tabla.idcarrera 
+                        tabla.idcarrera
                     FROM (
-                        SELECT DISTINCT 
-                            a.IDFacultad, 
-                            a.IDPlan, 
-                            d.plan_siu, 
+                        SELECT DISTINCT
+                            a.IDFacultad,
+                            a.IDPlan,
+                            d.plan_siu,
                             a.IDCarrera,
                             d.carrera_siu,
                             -- c.nombre as carrera,
                             d.nombre_carrera as carrera,
-                            p.nombre as plan  
-                        FROM {facultad}.matxcarrera a 
+                            p.nombre as plan
+                        FROM {facultad}.matxcarrera a
                         INNER JOIN `SIU-SIUM`.propuesta d
-                            ON a.IDFacultad = d.idfacultad 
-                            AND a.IDPlan = d.id_plan 
-                            AND a.IDCarrera = d.idcarrera 
+                            ON a.IDFacultad = d.idfacultad
+                            AND a.IDPlan = d.id_plan
+                            AND a.IDCarrera = d.idcarrera
                         LEFT JOIN {facultad}.carrera c
                             ON a.IDFacultad = c.IDFacultad
                             AND a.IDPlan = c.IDPlan
@@ -94,7 +94,7 @@ def generar_periodos_lectivos(conexion,facultad):
                             AND c.IDPlan = p.IDPlan
                         WHERE d.carrera_siu IS NOT NULL
                         AND a.idfacultad = (SELECT idfacultad FROM {facultad}.facultad)
-                    ) as tabla 
+                    ) as tabla
                     INNER JOIN `SIU-SIUM`.mig_periodos_lectivos_años mpla
                 """
             cursor.execute(consulta)
@@ -103,18 +103,18 @@ def generar_periodos_lectivos(conexion,facultad):
     except Error as e:
         print(f"Error al insertar periodos lectivos: {e}")
         conexion.rollback()
-        
-        
+
+
 # Ejecutar las funciones
 if __name__ == "__main__":
     try:
         for facultad, datos in FACULTADES.items():
             if datos['migrar']:
                 print(f"Facultad actual: {facultad}")
-                
+
                 limpiar_tabla_periodos_lectivos(conexion,datos['idfacultad'])
                 generar_periodos_lectivos(conexion,facultad)
-                
+
     finally:
         if conexion.open:
             conexion.close()

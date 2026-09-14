@@ -8,10 +8,10 @@ class MigradorActasExamen:
         self.conexion = None
         self.conexion_pg = None 
         self.facultades = {
-            'fceadm': {'procesar':False,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
+            'fceadm': {'procesar':True,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
             'fiadm': {'procesar':False,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 ,'no_numerica':0},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
             'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 108,'no_numerica':0},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
-            'fcmadm': {'procesar':True,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
+            'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
             'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
             'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 138,'despues': 118,'no_numerica':0},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
          }
@@ -807,15 +807,14 @@ class MigradorActasExamen:
                     
                     # self.eliminar_actas_recientes('2026-04-27',facultad) 
 
-                    # self.eliminar_actas_antiguas('2025-07-01',facultad)
+                    self.eliminar_actas_antiguas('2025-07-01',facultad)
                     
-                    self.eliminar_actas_desde_lectivo(37,facultad)
+                    # self.eliminar_actas_desde_lectivo(37,facultad)
                     
                     self.asignar_numeros_acta(facultad)
 
                     self.modificar_nro_libro_para_diferentes_actas(self.facultades[facultad]['id'])
 
-                   
 
                     self.actualizar_resultado_ausentes(self.facultades[facultad]['id'])
 
