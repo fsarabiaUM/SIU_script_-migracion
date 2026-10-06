@@ -38,7 +38,7 @@ SELECT
 	orientacion,
 	division
 FROM
-	`SIU-SIUM`.mig_alumnos_para_SIU;
+	`SIU-SIUM`.mig_alumnos_para_SIU where _idfacultad  = 2;
 
 
 

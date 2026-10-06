@@ -8,101 +8,23 @@ class MigradorActasExamen:
         self.conexion = None
         self.conexion_pg = None 
         self.facultades = {
-            'fceadm': {'procesar':True,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
+            'fceadm': {'procesar':False,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
             'fiadm': {'procesar':False,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 ,'no_numerica':0},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
             'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 108,'no_numerica':0},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
             'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
-            'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
+            'fcsadm': {'procesar':True,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
             'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 138,'despues': 118,'no_numerica':0},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
          }
         
-
  
-        
-
-    # def asignar_numeros_acta(self, facultad):
-         
-    #     config = self.facultades[facultad]
-    #     facultad_id = config['id']
-
-    #     # valores_iniciales = {
-    #     #     2: 110000,  # FAUD
-    #     #     3: 210000,  # FCJS
-    #     #     14: 310000, # FCM
-    #     #     4: 410000,  # FCS
-    #     #     5: 510000,  # FCE
-    #     #     1: 610000   # FI
-    #     # }
-
-    #     valores_iniciales = {
-    #         2: 110000,  # FAUD 110000   118729
-    #         3: 210000,  # FCJS
-    #         14: 320209, # FCM
-    #         4: 449079,  # FCS
-    #         5: 514117,  # FCE
-    #         1: 635628   # FI
-    #     }
-        
-    #     valor_inicial = valores_iniciales.get(facultad_id, 0)
-        
-    #     if valor_inicial == 0:
-    #         print(f"Facultad ID {facultad_id} no tiene valor inicial configurado")
-    #         return False
-        
-    #     try:
-    #         with self.conexion.cursor() as cursor:
-    #             # Ejecutar el UPDATE con numeración incremental
-    #             update_query = f"""
-    #             UPDATE `SIU-SIUM`.mig_actas_examen a
-    #             JOIN (
-    #                 SELECT 
-    #                     anio_academico,
-    #                     fecha,
-    #                     _geo_id,
-    #                     actividad_codigo,_libro,
-    #                     ({valor_inicial} + (@rownum := @rownum + 1) - 1) AS group_number
-    #                 FROM 
-    #                     (
-    #                         SELECT DISTINCT anio_academico, fecha, _geo_id, actividad_codigo,_libro
-    #                         FROM `SIU-SIUM`.mig_actas_examen
-    #                         WHERE nro_acta = '0'
-    #                         AND (_cal_equivalencia = 0)
-    #                         AND _idfacultad = {facultad_id}
-    #                         ORDER BY anio_academico, fecha, _geo_id, actividad_codigo
-    #                     ) t,
-    #                     (SELECT @rownum := 0) r
-    #             ) g ON 
-    #                 a.anio_academico = g.anio_academico AND 
-    #                 a.fecha = g.fecha AND 
-    #                 a._geo_id = g._geo_id AND 
-    #                 a.actividad_codigo = g.actividad_codigo and 
-    #                  a._libro = g._libro
-    #             SET 
-    #                 a.nro_acta = g.group_number
-    #             WHERE 
-    #                 a.nro_acta = '0'
-    #                 AND (_cal_equivalencia = 0)
-    #                 AND a._idfacultad = {facultad_id}
-    #             """
-
-    #             cursor.execute(update_query)
-    #             print(f"Números de acta asignados para {facultad} (ID: {facultad_id}) "
-    #                 f"con valor inicial: {valor_inicial}")
-                
-    #             self.conexion.commit()
-    #             return True
-    #     except Error as e:
-    #         print(f"Error al asignar números de acta para {facultad}: {e}")
-    #         self.conexion.rollback()
-    #         return False
 
     def asignar_numeros_acta(self, facultad):
         config = self.facultades[facultad]
         facultad_id = config['id']
         
         valores_iniciales = {
-            2: 110000, 3: 210000, 14: 310000,
-            4: 449079, 5: 514117, 1: 635628
+            2: 120922, 3: 220217, 14: 310000,
+            4: 451794, 5: 514117, 1: 635628
         }
         
         valor_inicial = valores_iniciales.get(facultad_id, 0)
@@ -807,7 +729,7 @@ class MigradorActasExamen:
                     
                     # self.eliminar_actas_recientes('2026-04-27',facultad) 
 
-                    self.eliminar_actas_antiguas('2025-07-01',facultad)
+                    self.eliminar_actas_antiguas('2026-03-31',facultad)
                     
                     # self.eliminar_actas_desde_lectivo(37,facultad)
                     

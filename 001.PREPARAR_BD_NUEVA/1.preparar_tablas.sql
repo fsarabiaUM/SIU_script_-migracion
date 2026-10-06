@@ -1,41 +1,27 @@
-/*
-
-Buscar ultima fecha de carga de notas por propuesta
-
-select * from sga_actas_detalle a
-inner join sga_planes_versiones s
-on a.plan_version  = s.plan_version 
-inner join sga_planes d
-on s.plan  = d.plan 
-inner join sga_propuestas f
-on d.propuesta  = f.propuesta 
-where f.propuesta  in (27
-,28)
-order by a.fecha  desc
-*/
+ 
 
 create table `SIU-SIUM`.SIUM_fiadm_regularidad select * from fiadm.regularidad  where fecha > '2025-01-01' ;
-create table `SIU-SIUM`.SIUM_fiadm_inscripcion select * from fiadm.inscripcion  where fecha > '2025-01-01';
+create table `SIU-SIUM`.SIUM_fiadm_inscripcion select * from fiadm.inscripcion  where IDLectivo = 37;
 create table `SIU-SIUM`.SIUM_fiadm_calificacion select * from fiadm.calificacion  where fecha > '2025-01-01';
 
-create table `SIU-SIUM`.SIUM_fceadm_regularidad select * from fceadm.regularidad where fecha > '2026-03-13' ; 
+create table `SIU-SIUM`.SIUM_fceadm_regularidad select * from fceadm.regularidad where fecha > '2025-07-01' ; 
 create table `SIU-SIUM`.SIUM_fceadm_inscripcion select * from fceadm.inscripcion  where IDLectivo = 37 ;
-create table `SIU-SIUM`.SIUM_fceadm_calificacion select * from fceadm.calificacion where fecha > '2026-03-13' ;
+create table `SIU-SIUM`.SIUM_fceadm_calificacion select * from fceadm.calificacion where fecha > '2025-07-01' ;
 
-create table `SIU-SIUM`.SIUM_fcjsadm_regularidad select * from fcjsadm.regularidad;
-create table `SIU-SIUM`.SIUM_fcjsadm_inscripcion select * from fcjsadm.inscripcion ;
-create table `SIU-SIUM`.SIUM_fcjsadm_calificacion select * from fcjsadm.calificacion;
+create table `SIU-SIUM`.SIUM_fcjsadm_regularidad select * from fcjsadm.regularidad where fecha >= '2026-04-23' ; 
+create table `SIU-SIUM`.SIUM_fcjsadm_inscripcion select * from fcjsadm.inscripcion  where IDLectivo = 37;
+create table `SIU-SIUM`.SIUM_fcjsadm_calificacion select * from fcjsadm.calificacion where fecha >= '2026-04-23' ; 
 
-create table `SIU-SIUM`.SIUM_fauadm_regularidad select * from fauadm.regularidad;
-create table `SIU-SIUM`.SIUM_fauadm_inscripcion select * from fauadm.inscripcion ;
-create table `SIU-SIUM`.SIUM_fauadm_calificacion select * from fauadm.calificacion;
+create table `SIU-SIUM`.SIUM_fauadm_regularidad select * from fauadm.regularidad where fecha >= '2026-04-23' ; 
+create table `SIU-SIUM`.SIUM_fauadm_inscripcion select * from fauadm.inscripcion where IDLectivo = 37 ;
+create table `SIU-SIUM`.SIUM_fauadm_calificacion select * from fauadm.calificacion where fecha >= '2026-04-21' ; 
 
 create table `SIU-SIUM`.SIUM_fcmadm_regularidad select * from fcmadm.regularidad where fecha > '2025-01-01' ;
-create table `SIU-SIUM`.SIUM_fcmadm_inscripcion select * from fcmadm.inscripcion  where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fcmadm_inscripcion select * from fcmadm.inscripcion  where IDLectivo = 37;
 create table `SIU-SIUM`.SIUM_fcmadm_calificacion select * from fcmadm.calificacion where fecha > '2025-01-01' ;
 
 create table `SIU-SIUM`.SIUM_fcsadm_regularidad select * from fcsadm.regularidad where fecha > '2025-01-01' ;
-create table `SIU-SIUM`.SIUM_fcsadm_inscripcion select * from fcsadm.inscripcion  where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fcsadm_inscripcion select * from fcsadm.inscripcion  where IDLectivo = 37;
 create table `SIU-SIUM`.SIUM_fcsadm_calificacion select * from fcsadm.calificacion where fecha > '2025-01-01' ;
 
 

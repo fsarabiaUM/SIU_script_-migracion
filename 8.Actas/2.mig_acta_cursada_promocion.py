@@ -13,8 +13,9 @@ class MigradorActas:
         # }
 
         self.facultades = {
-        'FCE': {'id': 5, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fceadm_regularidad','schema':'fceadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion'},
-         }
+        #'FAUD': {'id': 2, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad','schema':'fauadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion'},,
+         'FCS': {'id': 4, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad','schema':'fcsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion'},
+       }
 
         try:
             self.conexion = mysql.connector.connect(
@@ -105,7 +106,8 @@ class MigradorActas:
             return
         config = self.facultades[facultad]
         facultad_id = config['id']
-        valores_iniciales = {2: 100000, 3: 200000, 14: 300000, 4: 400000, 5: 500719, 1: 600000}
+        # valores_iniciales = {2: 100000, 3: 200000, 14: 300000, 4: 400000, 5: 500719, 1: 600000}
+        valores_iniciales = {2: 107588, 3: 203207, 14: 300000, 4: 407623, 5: 500719, 1: 600000}
         valor_inicial = valores_iniciales.get(facultad_id, 0)
         if valor_inicial == 0:
             print(f"No hay valor inicial para facultad {facultad}")

@@ -6,7 +6,7 @@ from pymysql import Error
 conexion = pymysql.connect(
     host='tales.um.edu.ar',
     user='root',
-    password='asdasdasdas',
+    password='qmzp1029',
     database='fcsadm',
     charset='utf8mb4',
     cursorclass=pymysql.cursors.DictCursor
@@ -15,8 +15,8 @@ conexion = pymysql.connect(
 # Diccionario de facultades con sus IDs correspondientes
 FACULTADES = {
     'fiadm': {'idfacultad':1,'migrar':False} ,
-    'fceadm': {'idfacultad':5,'migrar':True},
-    'fcjsadm': {'idfacultad':3,'migrar':False},
+    'fceadm': {'idfacultad':5,'migrar':False},
+    'fcjsadm': {'idfacultad':3,'migrar':True},
     'fauadm': {'idfacultad':2,'migrar':False},
     'fcsadm': {'idfacultad':4,'migrar':False},
     'fcmadm': {'idfacultad':14,'migrar':False}
@@ -434,5 +434,4 @@ if __name__ == "__main__":
 
 
 
-# select  * from mig_comisiones a
-# where a._idfacultad  = 1
+
