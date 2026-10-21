@@ -17,7 +17,7 @@ class MigradorEquivalencias:
               ,
               'fauadm': {'id': 2,'sigla':'FAUD','escalas': {'valor_unico': 108},'schema': 'fauadm',
                   'tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fauadm_regularidad',
-                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion','para_migrar': True 
+                  'tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion','para_migrar': False 
               },
               'fcmadm': {'id': 14,'sigla':'FCM','escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108},
                   'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad',
@@ -26,7 +26,7 @@ class MigradorEquivalencias:
              'fcsadm': {
                  'id': 4,'sigla':'FCS','escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108},
                  'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' ,'tabla_regularidad': '`SIU-SIUM`.SIUM_fcsadm_regularidad',
-                 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'para_migrar':  False
+                 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'para_migrar':  True
              },
               'fcjsadm': {'id': 3,'sigla':'FCJS','escalas': {'fecha_corte': '2014-10-31','antes': 138,'despues': 118},
                   'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion','tabla_regularidad': '`SIU-SIUM`.SIUM_fcjsadm_regularidad',

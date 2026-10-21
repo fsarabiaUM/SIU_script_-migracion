@@ -11,8 +11,8 @@ FACULTADES = {
     'fceadm': {'procesar': False, 'db': 'fceadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion','id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 138, 'escala_despues': 108},
     'fcjsadm': {'procesar':False, 'db': 'fcjsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcjsadm_inscripcion','id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 138, 'escala_despues': 108},
     'fauadm': {'procesar':False, 'db': 'fauadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion', 'id': 2, 'escala_unica': 108},
-    'fcmadm': {'procesar':False, 'db': 'fcmadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
-    'fcsadm': {'procesar':True, 'db': 'fcsadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'id': 4, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108}
+    'fcmadm': {'procesar':True, 'db': 'fcmadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
+    'fcsadm': {'procesar':False, 'db': 'fcsadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'id': 4, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108}
 }
 
 def eliminarRegistros(idlectivo , idfacultad):
@@ -371,13 +371,13 @@ for facultad_key, facultad_data in FACULTADES.items():
 
                            # ===============================================================
                         # ===============================================================
-                        if IDFacultad == 14:
-                            if xxidlectivo >= 34:
-                                plan_version_ingresoX = 143
-                                propuestaX = 5
-                            else:
-                                plan_version_ingresoX = 219
-                                propuestaX = 5
+                        # if IDFacultad == 14:
+                        #     if xxidlectivo >= 34:
+                        #         plan_version_ingresoX = 143
+                        #         propuestaX = 5
+                        #     else:
+                        #         plan_version_ingresoX = 219
+                        #         propuestaX = 5
                         # ===============================================================
 
                         print(f" IDDocumento {IDDocumento} xxidlectivo {xxidlectivo}  xxfecha {xxfecha} " )

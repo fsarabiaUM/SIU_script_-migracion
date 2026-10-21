@@ -685,44 +685,44 @@ UPDATE `SIU-SIUM`.SIUM_fcmadm_calificacion AS a
                   -- 3. Actualización para FCMADM
                           -- 2. Actualización para FCMADM 
 
-                          IMPORTANTE MEDICAS - Cambiar carreras
+                      --    IMPORTANTE MEDICAS - Cambiar carreras
                           
                     -- fase 1 - anterior al lectivo 34  ( 2022 ), se establece plan anterior
-                    update `SIU-SIUM`.SIUM_fcmadm_inscripcion  set 
-                    Ins_Pla_ID   = 2
-                    , Ins_Car_ID  = 2
-                    where Ins_Pla_ID   = 5
-                    and Ins_Car_ID  = 1
-                    and IDLectivo  <=33
+                 --   update `SIU-SIUM`.SIUM_fcmadm_inscripcion  set 
+               --     Ins_Pla_ID   = 2
+              --      , Ins_Car_ID  = 2
+              --      where Ins_Pla_ID   = 5
+             --       and Ins_Car_ID  = 1
+           --         and IDLectivo  <=33
 
 					-- para todos los inscriptos en 2023 que no sea 1º año, corresponde al 
-                    update `SIU-SIUM`.SIUM_fcmadm_inscripcion  set 
-                    Ins_Pla_ID   = 2
-                    , Ins_Car_ID  = 2
-                    where Ins_Pla_ID   = 5
-                    and Ins_Car_ID  = 1
-                    and IDLectivo = 34
-                    and curso <> 1
+               --     update `SIU-SIUM`.SIUM_fcmadm_inscripcion  set 
+                --    Ins_Pla_ID   = 2
+               --     , Ins_Car_ID  = 2
+              --      where Ins_Pla_ID   = 5
+               --     and Ins_Car_ID  = 1
+               --     and IDLectivo = 34
+              --      and curso <> 1
 
 
                     -- fase 2 todos los que son de segundo en adelante pero no arrancaron en primero en el lectivo 34 ( 2022 )
-                    UPDATE `SIU-SIUM`.SIUM_fcmadm_inscripcion AS t1
-                    LEFT JOIN (
-                      SELECT DISTINCT iddocumento 
-                      FROM `SIU-SIUM`.SIUM_fcmadm_inscripcion 
-                      WHERE Ins_Pla_ID = 5
-                          AND Ins_Car_ID = 1
-                          AND curso = 1
-                          AND IDLectivo = 34
-                    ) AS t2 ON t1.IDDocumento = t2.iddocumento
-                    SET 
-                      t1.Ins_Pla_ID = 2,
-                      t1.Ins_Car_ID = 2
-                    WHERE t1.Ins_Pla_ID = 5
-                      AND t1.Ins_Car_ID = 1
-                      AND t1.curso >= 2
+                --    UPDATE `SIU-SIUM`.SIUM_fcmadm_inscripcion AS t1
+                --    LEFT JOIN (
+               --       SELECT DISTINCT iddocumento 
+               --       FROM `SIU-SIUM`.SIUM_fcmadm_inscripcion 
+              --        WHERE Ins_Pla_ID = 5
+              --            AND Ins_Car_ID = 1
+               --           AND curso = 1
+              --            AND IDLectivo = 34
+              --      ) AS t2 ON t1.IDDocumento = t2.iddocumento
+              --      SET 
+              --        t1.Ins_Pla_ID = 2,
+              --        t1.Ins_Car_ID = 2
+             --       WHERE t1.Ins_Pla_ID = 5
+             --         AND t1.Ins_Car_ID = 1
+             --         AND t1.curso >= 2
                       --  AND t1.IDLectivo = 35
-                      AND t2.iddocumento IS NULL;
+             --         AND t2.iddocumento IS NULL;
                     
 
 

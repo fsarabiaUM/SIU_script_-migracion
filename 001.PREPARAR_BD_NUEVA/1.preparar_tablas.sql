@@ -16,9 +16,9 @@ create table `SIU-SIUM`.SIUM_fauadm_regularidad select * from fauadm.regularidad
 create table `SIU-SIUM`.SIUM_fauadm_inscripcion select * from fauadm.inscripcion where IDLectivo = 37 ;
 create table `SIU-SIUM`.SIUM_fauadm_calificacion select * from fauadm.calificacion where fecha >= '2026-04-21' ; 
 
-create table `SIU-SIUM`.SIUM_fcmadm_regularidad select * from fcmadm.regularidad where fecha > '2025-01-01' ;
-create table `SIU-SIUM`.SIUM_fcmadm_inscripcion select * from fcmadm.inscripcion  where IDLectivo = 37;
-create table `SIU-SIUM`.SIUM_fcmadm_calificacion select * from fcmadm.calificacion where fecha > '2025-01-01' ;
+create table `SIU-SIUM`.SIUM_fcmadm_regularidad select * from fcmadm.regularidad   ;
+create table `SIU-SIUM`.SIUM_fcmadm_inscripcion select * from fcmadm.inscripcion   ;
+create table `SIU-SIUM`.SIUM_fcmadm_calificacion select * from fcmadm.calificacion ;
 
 create table `SIU-SIUM`.SIUM_fcsadm_regularidad select * from fcsadm.regularidad where fecha > '2025-01-01' ;
 create table `SIU-SIUM`.SIUM_fcsadm_inscripcion select * from fcsadm.inscripcion  where IDLectivo = 37;
