@@ -7,11 +7,11 @@ import traceback
 from datetime import datetime
 
 FACULTADES = {
-    'fiadm': {'procesar':False, 'db': 'fiadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fiadm_inscripcion','id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108 },
+    'fiadm': {'procesar':True, 'db': 'fiadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fiadm_inscripcion','id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108 },
     'fceadm': {'procesar': False, 'db': 'fceadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion','id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 138, 'escala_despues': 108},
     'fcjsadm': {'procesar':False, 'db': 'fcjsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcjsadm_inscripcion','id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 138, 'escala_despues': 108},
     'fauadm': {'procesar':False, 'db': 'fauadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion', 'id': 2, 'escala_unica': 108},
-    'fcmadm': {'procesar':True, 'db': 'fcmadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
+    'fcmadm': {'procesar':False, 'db': 'fcmadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion', 'id': 14, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108},
     'fcsadm': {'procesar':False, 'db': 'fcsadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fcsadm_inscripcion', 'id': 4, 'fecha_corte_antes': '2012-03-31', 'escala_antes': 138, 'escala_despues': 108}
 }
 

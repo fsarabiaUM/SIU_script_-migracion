@@ -7,11 +7,12 @@ class MigradorActasExamen:
     def __init__(self):
         self.conexion = None
         self.conexion_pg = None 
+        self.libros_ocupados = None
         self.facultades = {
             'fceadm': {'procesar':False,'id': 5,'escalas': {'fecha_corte': '2014-10-29','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fceadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fceadm_calificacion' },
-            'fiadm': {'procesar':False,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 ,'no_numerica':0},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
+            'fiadm': {'procesar':True,'id': 1,'escalas': {'fecha_corte': '2012-09-14','antes': 138  ,'despues': 108 ,'no_numerica':0},'schema': 'fiadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fiadm_calificacion' },
             'fauadm': {'procesar':False,'id': 2,'escalas': {'valor_unico': 108,'no_numerica':0},'schema': 'fauadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fauadm_calificacion' },
-            'fcmadm': {'procesar':True,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
+            'fcmadm': {'procesar':False,'id': 14,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcmadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcmadm_calificacion' },
             'fcsadm': {'procesar':False,'id': 4,'escalas': {'fecha_corte': '2012-03-31','antes': 138,'despues': 108,'no_numerica':0},'schema': 'fcsadm','tabla_calificacion': '`SIU-SIUM`.SIUM_fcsadm_calificacion' },
             'fcjsadm': {'procesar':False,'id': 3,'escalas': {'fecha_corte': '2014-10-31','antes': 138,'despues': 118,'no_numerica':0},'schema': 'fcjsadm','tabla_calificacion': ' `SIU-SIUM`.SIUM_fcjsadm_calificacion'}
          }
@@ -22,9 +23,15 @@ class MigradorActasExamen:
         config = self.facultades[facultad]
         facultad_id = config['id']
         
+        # valores_iniciales = {
+        #         2: 120922, 3: 220217, 14: 310000,
+        #         4: 451794, 5: 514117, 1: 635628
+        #     }
+    
+        
         valores_iniciales = {
             2: 120922, 3: 220217, 14: 310000,
-            4: 451794, 5: 514117, 1: 635628
+            4: 451794, 5: 514117, 1: 637132
         }
         
         valor_inicial = valores_iniciales.get(facultad_id, 0)
@@ -99,6 +106,54 @@ class MigradorActasExamen:
         except Exception as e:
             print(f"Error al conectar a PostgreSQL: {e}")
             return False
+
+    @staticmethod
+    def normalizar_nro_libro(valor):
+        if valor is None:
+            return ''
+        texto = str(valor).strip().upper()
+        texto = texto.replace('_', ' ').replace('-', ' ')
+        return ' '.join(texto.split())
+
+    def cargar_libros_ocupados_postgres(self):
+        if self.conexion_pg is None:
+            print("No hay conexión a PostgreSQL para verificar libros.")
+            return False
+        try:
+            with self.conexion_pg.cursor() as cursor_pg:
+                cursor_pg.execute("SELECT nro_libro FROM negocio.sga_libros_actas")
+                self.libros_ocupados = {
+                    self.normalizar_nro_libro(fila[0])
+                    for fila in cursor_pg.fetchall()
+                    if fila[0] is not None and self.normalizar_nro_libro(fila[0])
+                }
+            print(f"Libros existentes cargados desde PostgreSQL: {len(self.libros_ocupados)}")
+            return True
+        except psycopg2.Error as e:
+            print(f"Error al cargar libros existentes desde PostgreSQL: {e}")
+            self.libros_ocupados = None
+            return False
+
+    def asegurar_libros_ocupados(self):
+        if self.libros_ocupados is None:
+            return self.cargar_libros_ocupados_postgres()
+        return True
+
+    @staticmethod
+    def separar_base_sufijo(nro_libro):
+        partes = nro_libro.split()
+        if len(partes) > 1 and partes[-1].isdigit():
+            return ' '.join(partes[:-1]), int(partes[-1])
+        return nro_libro, None
+
+    def siguiente_nro_libro_libre(self, base, usados, sufijo_inicial=1):
+        sufijo = sufijo_inicial
+        while True:
+            candidato = f"{base} {sufijo:03d}"
+            normalizado = self.normalizar_nro_libro(candidato)
+            if normalizado not in self.libros_ocupados and normalizado not in usados:
+                return candidato, normalizado
+            sufijo += 1
 
     def conectar(self):
         """Establece conexión con la base de datos"""
@@ -600,6 +655,75 @@ class MigradorActasExamen:
 
      
 
+    def resolver_colisiones_libros(self, idfacultad):
+        """Solo modifica nro_libro de libros que ya existen en PostgreSQL."""
+        if not self.asegurar_libros_ocupados():
+            print("No se pudieron verificar los libros existentes en PostgreSQL.")
+            return False
+
+        for _ in range(1000):
+            with self.conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT DISTINCT nro_libro FROM `SIU-SIUM`.mig_actas_examen "
+                    "WHERE _idfacultad = %s AND nro_libro IS NOT NULL AND nro_libro <> ''",
+                    (idfacultad,)
+                )
+                actuales = {fila['nro_libro'] for fila in cursor.fetchall()}
+
+            normalizados = {self.normalizar_nro_libro(n) for n in actuales}
+            colisiones = [
+                n for n in actuales
+                if self.normalizar_nro_libro(n) in self.libros_ocupados
+            ]
+
+            if not colisiones:
+                return True
+
+            for nro_libro in colisiones:
+                base, sufijo = self.separar_base_sufijo(
+                    self.normalizar_nro_libro(nro_libro)
+                )
+                usados = normalizados | self.libros_ocupados
+                sufijo_inicial = (sufijo + 1) if sufijo is not None else 1
+                nuevo, nuevo_norm = self.siguiente_nro_libro_libre(
+                    base, usados, sufijo_inicial
+                )
+
+                with self.conexion.cursor() as cursor:
+                    cursor.execute(
+                        "UPDATE `SIU-SIUM`.mig_actas_examen SET nro_libro = %s "
+                        "WHERE _idfacultad = %s AND nro_libro = %s",
+                        (nuevo, idfacultad, nro_libro)
+                    )
+
+                normalizados.discard(self.normalizar_nro_libro(nro_libro))
+                normalizados.add(nuevo_norm)
+                print(
+                    f"Libro '{nro_libro}' ya existe en PostgreSQL. "
+                    f"Se reasigna a '{nuevo}'."
+                )
+
+        print("No se pudieron resolver todas las colisiones de libros.")
+        return False
+
+    def verificar_columnas_calificacion(self, facultad):
+        config = self.facultades[facultad]
+        tabla = config['tabla_calificacion']
+        requeridas = ('inscripcion_plan', 'inscripcion_carrera', 'inscripcion_idlectivo')
+        try:
+            with self.conexion.cursor() as cursor:
+                cursor.execute(f"SHOW COLUMNS FROM {tabla}")
+                columnas = {fila['Field'].lower() for fila in cursor.fetchall()}
+            faltantes = [c for c in requeridas if c not in columnas]
+            if faltantes:
+                print(f"Faltan columnas en {tabla}: {', '.join(faltantes)}")
+                print("Ejecutar los ALTER TABLE correspondientes de 001.PREPARAR_BD_NUEVA/1.preparar_tablas.sql")
+                return False
+            return True
+        except Error as e:
+            print(f"Error al verificar columnas de {tabla}: {e}")
+            return False
+
     def cargar_datos_detalle_completo(self,idfacultad):
         """Carga TODOS los datos desde mig_actas_examen a mig_actas_examen_detalle sin filtrar por facultad"""
         try:
@@ -743,6 +867,10 @@ class MigradorActasExamen:
                     self.actualizar_aprobados(facultad)
 
                     self.quitar_guion_bajo(self.facultades[facultad]['id'])
+
+                    if not self.resolver_colisiones_libros(self.facultades[facultad]['id']):
+                        self.conexion.rollback()
+                        return False
 
                     # self.actualizar_escala_nota_no_numerica(facultad)
 

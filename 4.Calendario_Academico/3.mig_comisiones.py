@@ -137,7 +137,6 @@ def insertar_comisiones_sedes(conexion,idfacultad):
             WHERE (
                 (`_idfacultad` = 1 AND `_idplan` = 4 AND `_idcarrera` = 4) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 14 AND `_idcarrera` = 1) OR 
-
                 (`_idfacultad` = 1 AND `_idplan` = 16 AND `_idcarrera` = 2) OR 
 
                 (`_idfacultad` = 1 AND `_idplan` = 6 AND `_idcarrera` = 2) OR 
@@ -152,9 +151,9 @@ def insertar_comisiones_sedes(conexion,idfacultad):
                 (`_idfacultad` = 1 AND `_idplan` = 6 AND `_idcarrera` = 1) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 9 AND `_idcarrera` = 2) OR
                 (`_idfacultad` = 1 AND `_idplan` = 12 AND `_idcarrera` = 1) OR 
+
                 (`_idfacultad` = 1 AND `_idplan` = 4 AND `_idcarrera` = 5) OR 
                 (`_idfacultad` = 1 AND `_idplan` = 14 AND `_idcarrera` = 2) OR 
-
                 (`_idfacultad` = 1 AND `_idplan` = 16 AND `_idcarrera` = 1) OR 
 
                 (`_idfacultad` = 1 AND `_idplan` = 3 AND `_idcarrera` = 13) OR 

@@ -13,8 +13,8 @@ class MigradorActas:
         # }
 
         self.facultades = {
-         'FCM': {'id': 14, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fcmadm_regularidad','schema':'fcmadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcmadm_inscripcion'},
-       }
+         'FI': {'id': 1, 'tabla_regularidad': '`SIU-SIUM`.SIUM_fiadm_regularidad','schema':'fiadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fiadm_inscripcion'}
+         }
 
         try:
             self.conexion = mysql.connector.connect(
