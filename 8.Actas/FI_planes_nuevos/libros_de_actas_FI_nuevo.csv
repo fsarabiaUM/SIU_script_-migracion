@@ -1,0 +1,13 @@
+﻿nro_libro;nombre;descripcion;anio_academico;cant_max_folios_x_tomo;alcance_acta_regular;alcance_acta_promocion;alcance_acta_examen;propuesta;elemento;ubicacion;fecha_activacion;fecha_fin_vigencia;es_libro_activo
+185 FI 001;185 FI 001;;2026;;N;N;S;;;2;2026-03-31;2027-04-01;S
+193 FI 001;193 FI 001;;2026;;N;N;S;;;3;2026-03-31;2027-04-01;S
+195 FI 001;195 FI 001;;2026;;N;N;S;;;5;2026-03-31;2027-04-01;S
+198 FI 002;198 FI 002;;2025;;N;N;S;;;1;2025-03-31;2026-04-01;S
+199 FI;199 FI;;2026;;N;N;S;;;1;2026-03-31;2027-04-01;S
+200 FI;200 FI;;2026;;N;N;S;;;1;2026-03-31;2027-04-01;S
+201 FI;201 FI;;2026;;N;N;S;;;1;2026-03-31;2027-04-01;S
+202 FI;202 FI;;2026;;N;N;S;;;3;2026-03-31;2027-04-01;S
+R FI MZ 2026;R FI MZ 2026;;2026;;S;N;N;;;1;2026-03-31;2027-04-01;S
+R FI RC 2026;R FI RC 2026;;2026;;S;N;N;;;2;2026-03-31;2027-04-01;S
+R FI SJ 2026;R FI SJ 2026;;2026;;S;N;N;;;5;2026-03-31;2027-04-01;S
+R FI SR 2026;R FI SR 2026;;2026;;S;N;N;;;3;2026-03-31;2027-04-01;S

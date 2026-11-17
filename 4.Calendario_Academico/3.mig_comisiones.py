@@ -14,12 +14,12 @@ conexion = pymysql.connect(
 
 # Diccionario de facultades con sus IDs correspondientes
 FACULTADES = {
-    'fiadm': {'idfacultad':1,'migrar':False} ,
-    'fceadm': {'idfacultad':5,'migrar':False},
+    'fiadm': {'idfacultad':1,'migrar':True} ,
+    'fceadm': {'idfacultad':5,'migrar':True},
     'fcjsadm': {'idfacultad':3,'migrar':True},
-    'fauadm': {'idfacultad':2,'migrar':False},
-    'fcsadm': {'idfacultad':4,'migrar':False},
-    'fcmadm': {'idfacultad':14,'migrar':False}
+    'fauadm': {'idfacultad':2,'migrar':True},
+    'fcsadm': {'idfacultad':4,'migrar':True},
+    'fcmadm': {'idfacultad':14,'migrar':True}
 }
 
 

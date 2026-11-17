@@ -106,7 +106,7 @@ class MigradorActas:
         config = self.facultades[facultad]
         facultad_id = config['id']
         # valores_iniciales = {2: 100000, 3: 200000, 14: 300000, 4: 400000, 5: 500719, 1: 600000}
-        valores_iniciales = {2: 107588, 3: 203207, 14: 300000, 4: 407623, 5: 500719, 1: 600000}
+        valores_iniciales = {2: 107588, 3: 203207, 14: 300000, 4: 407623, 5: 500719, 1: 617717}
         valor_inicial = valores_iniciales.get(facultad_id, 0)
         if valor_inicial == 0:
             print(f"No hay valor inicial para facultad {facultad}")

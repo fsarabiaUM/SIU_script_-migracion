@@ -14,9 +14,9 @@ conexion = pymysql.connect(
 
 # Diccionario de facultades
 FACULTADES = {
-    # 'fiadm': {'nombre':'Facultad de Ingeniería', 'migrar':True,'idfacultad':1},
+     'fiadm': {'nombre':'Facultad de Ingeniería', 'migrar':True,'idfacultad':1},
     # 'fceadm': {'nombre':'Facultad de Ciencias Económicas', 'migrar':True,'idfacultad':5},
-     'fcjsadm': {'nombre':'Facultad de Ciencias Jurídicas y Sociales', 'migrar':True,'idfacultad':3},
+    # 'fcjsadm': {'nombre':'Facultad de Ciencias Jurídicas y Sociales', 'migrar':True,'idfacultad':3},
     # 'fauadm': {'nombre':'Facultad de Arquitectura y Urbanismo', 'migrar':True,'idfacultad':2},
     # 'fcsadm': {'nombre':'Facultad de Ciencias de la Salud', 'migrar':True,'idfacultad':4},
     # 'fcmadm': {'nombre':'Facultad de Ciencias Médicas', 'migrar':True,'idfacultad':14}
@@ -95,7 +95,7 @@ def generar_periodos_lectivos(conexion,facultad):
                         WHERE d.carrera_siu IS NOT NULL
                         AND a.idfacultad = (SELECT idfacultad FROM {facultad}.facultad)
                     ) as tabla
-                    INNER JOIN `SIU-SIUM`.mig_periodos_lectivos_años mpla
+                    INNER JOIN `SIU-SIUM`.mig_periodos_lectivos_años mpla 
                 """
             cursor.execute(consulta)
             conexion.commit()

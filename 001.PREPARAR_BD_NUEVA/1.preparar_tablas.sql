@@ -1,8 +1,8 @@
  
 
-create table `SIU-SIUM`.SIUM_fiadm_regularidad select * from fiadm.regularidad  where fecha > '2025-01-01' ;
-create table `SIU-SIUM`.SIUM_fiadm_inscripcion select * from fiadm.inscripcion  where IDLectivo = 37;
-create table `SIU-SIUM`.SIUM_fiadm_calificacion select * from fiadm.calificacion  where fecha > '2025-01-01';
+create table `SIU-SIUM`.SIUM_fiadm_regularidad select * from fiadm.regularidad  where fecha > '2026-03-13' ;
+create table `SIU-SIUM`.SIUM_fiadm_inscripcion select * from fiadm.inscripcion   ;
+create table `SIU-SIUM`.SIUM_fiadm_calificacion select * from fiadm.calificacion  where fecha > '2000-01-01';
 
 create table `SIU-SIUM`.SIUM_fceadm_regularidad select * from fceadm.regularidad where fecha > '2025-07-01' ; 
 create table `SIU-SIUM`.SIUM_fceadm_inscripcion select * from fceadm.inscripcion  where IDLectivo = 37 ;

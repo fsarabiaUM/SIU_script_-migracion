@@ -7,7 +7,7 @@ import traceback
 from datetime import datetime
 
 FACULTADES = {
-    'fiadm': {'procesar':True, 'db': 'fiadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fiadm_inscripcion','id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108 },
+    'fiadm': {'procesar':True, 'db': 'fiadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fiadm_inscripcion','id': 1, 'fecha_corte_antes': '2012-09-14', 'escala_antes': 138 , 'escala_despues': 108, 'lectivo_objetivo': 37 },
     'fceadm': {'procesar': False, 'db': 'fceadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fceadm_inscripcion','id': 5, 'fecha_corte_antes': '2014-10-29', 'escala_antes': 138, 'escala_despues': 108},
     'fcjsadm': {'procesar':False, 'db': 'fcjsadm', 'tabla_inscripcion': '`SIU-SIUM`.SIUM_fcjsadm_inscripcion','id': 3, 'fecha_corte_antes': '2014-10-31', 'escala_antes': 138, 'escala_despues': 108},
     'fauadm': {'procesar':False, 'db': 'fauadm','tabla_inscripcion': '`SIU-SIUM`.SIUM_fauadm_inscripcion', 'id': 2, 'escala_unica': 108},
@@ -213,6 +213,35 @@ def buscarDatosEgresados(conexion,idfacultad,dbFacultad):
     except Exception as e:
         print(f"Error durante la actualización de buscarDatosEgresados: {e}")
 
+def filtrarAlumnosParaSiuPorLectivoObjetivo(conexion, idfacultad, lectivo_objetivo):
+    cursor = conexion.cursor()
+    cursor.execute(
+        "SELECT COUNT(*) AS total FROM `SIU-SIUM`.mig_alumnos_para_SIU WHERE `_idfacultad` = %s",
+        (idfacultad,),
+    )
+    total_antes = cursor.fetchone()['total']
+    cursor.execute(
+        """
+        SELECT COUNT(*) AS total FROM `SIU-SIUM`.mig_alumnos_para_SIU
+        WHERE `_idfacultad` = %s AND ID_LECTIVO_MATRICULACION = %s
+        """,
+        (idfacultad, lectivo_objetivo),
+    )
+    total_lectivo = cursor.fetchone()['total']
+    cursor.execute(
+        """
+        DELETE FROM `SIU-SIUM`.mig_alumnos_para_SIU
+        WHERE `_idfacultad` = %s
+          AND (ID_LECTIVO_MATRICULACION IS NULL OR ID_LECTIVO_MATRICULACION <> %s)
+        """,
+        (idfacultad, lectivo_objetivo),
+    )
+    print(
+        f"--- mig_alumnos_para_SIU facultad {idfacultad}: "
+        f"{total_antes} registros, {total_lectivo} de primera inscripción en lectivo {lectivo_objetivo}"
+    )
+
+
 def eliminarRegistrosQueNoSonPrimerAño(conexion,idfacultad):
     cursor = conexion.cursor()
     consulta = """
@@ -298,8 +327,10 @@ for facultad_key, facultad_data in FACULTADES.items():
     try:
         if facultad_data['procesar']:
 
-            for lectivo_actual in range(38, 10, -1):    
-            
+            lectivos = facultad_data.get('lectivos', range(38, 10, -1))
+
+            for lectivo_actual in lectivos:
+
                 eliminarRegistros(lectivo_actual,_idfacultad)
                 with conexion.cursor() as cursor:
                     sql_query_2 = f"""
@@ -440,6 +471,11 @@ for facultad_key, facultad_data in FACULTADES.items():
                 eliminarRegistrosQueNoSonPrimerAño(conexion,_idfacultad)
                 copiarRegistrosUnicosATablaParaSiu(conexion,_idfacultad)
                 buscarDatosEgresados(conexion,_idfacultad,dbFacultad)
+
+                lectivo_objetivo = facultad_data.get('lectivo_objetivo')
+                if lectivo_objetivo is not None:
+                    filtrarAlumnosParaSiuPorLectivoObjetivo(conexion, _idfacultad, lectivo_objetivo)
+
                 conexion.commit()
                 print("actualizar fecha plan actual")
     except Exception as e:

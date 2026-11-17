@@ -68,17 +68,20 @@ class MigradorActasExamen:
                                     WHERE nro_acta = '0'
                                     AND _cal_equivalencia = 0
                                     AND _idfacultad = %s
-                                    AND anio_academico = %s
-                                    AND fecha = %s
-                                    AND _geo_id = %s
-                                    AND actividad_codigo = %s
-                                    AND _libro = %s
+                                    AND anio_academico <=> %s
+                                    AND fecha <=> %s
+                                    AND _geo_id <=> %s
+                                    AND actividad_codigo <=> %s
+                                    AND _libro <=> %s
                                 """, (str(contador), facultad_id, 
                                       grupo['anio_academico'], grupo['fecha'],
                                       grupo['_geo_id'], grupo['actividad_codigo'], 
                                       grupo['_libro']))
                                 
-                                print(f"Asignado {contador}")
+                                filas = cursor_mysql.rowcount
+                                if filas == 0:
+                                    print(f"Sin filas para grupo {grupo}")
+                                print(f"Asignado {contador} ({filas} filas)")
                                 contador += 1
                                 break
                             else:
@@ -853,7 +856,7 @@ class MigradorActasExamen:
                     
                     # self.eliminar_actas_recientes('2026-04-27',facultad) 
 
-                    # self.eliminar_actas_antiguas('2026-03-31',facultad)
+                    self.eliminar_actas_antiguas('2026-03-30',facultad)
                     
                     # self.eliminar_actas_desde_lectivo(37,facultad)
                     

@@ -43,6 +43,13 @@ o `*validaciones*` son consultas de verificación.
 Inconsistencia conocida: `1.Persona/mig_personas_desde_mig_alumnos.py` tiene `fcjsadm: 2`
 y `fauadm: 3` invertidos. No corregir sin confirmación.
 
+### Tratamiento especial FI (solo FI)
+
+El proceso de planes nuevos/vinculados (`mig_alumnos_FI_nuevo`, actas FI,
+equivalencias FI y personas adicionales FI) es **exclusivo de `idfacultad = 1`**.
+No aplicar a otras facultades. Estado, reglas y pendientes:
+`8.Actas/FI_planes_nuevos/HANDOFF.md`.
+
 ## Flujo de trabajo
 
 1. Leer el script afectado y sus verificaciones/validaciones relacionadas.
