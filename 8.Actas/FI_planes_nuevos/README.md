@@ -10,6 +10,12 @@ No modifica archivos ni tablas originales. Todo se escribe en tablas nuevas
 
 Estado de la ultima corrida y pendientes: `HANDOFF.md`.
 
+**Cierre 2026-11-18:** actas/alumnos/equivalencias/personas documentados en
+`HANDOFF.md`. Calendario FI 2026: `4.Calendario_Academico/HANDOFF_FI_2026.md`.
+
+**Reparacion 2026-11-19:** corregido el libro+folio repetido con `3c` (40 actas
+/ 529 filas movidas; libros 12 -> 52). Detalle en `HANDOFF.md`.
+
 ## Universo
 
 - Lectivo 37 FI: 1.656 documentos.
@@ -48,6 +54,8 @@ De los 240 `nuevo`:
 - **Numeracion:** `2` asigna `nro_acta` de examen por grupo desde `637132`;
   `3` asigna `nro_acta` de cursada por grupo desde `617717`. No deben quedar
   actas con `nro_acta = '0'`.
+- **Libro+folio:** un mismo `nro_libro + _folio` no puede tener mas de un acta.
+  `3c` repara los casos moviendo actas completas a libros nuevos.
 
 ## Archivos y orden
 
@@ -58,7 +66,9 @@ De los 240 `nuevo`:
 4. `2.mig_actas_examen_FI.py`
 5. `3.mig_acta_cursada_promocion_FI.py`
 6. `3b.set_comisiones_FI.sql`
-7. `3c.numerar_actas_FI.py` (opcional; repara tablas ya generadas)
+7. `3c.numerar_actas_FI.py` (opcional; repara tablas ya generadas: numera
+   `nro_acta='0'`, respalda las tablas y desambigua actas con el mismo
+   libro+folio)
 8. `4.mig_actas_examen_detalle_FI.sql`
 9. `5.mig_libros_de_actas_FI.sql`
 10. `5b.resolver_colisiones_libros_FI.py`
@@ -74,7 +84,8 @@ De los 240 `nuevo`:
 - `mig_actas_examen_FI_nuevo`: **3.995**
 - `mig_actas_examen_detalle_FI_nuevo`: **3.995**
 - `mig_acta_cursada_promocion_FI_nuevo`: **4.421**
-- `mig_libros_de_actas_FI_nuevo`: **12**
+- `mig_libros_de_actas_FI_nuevo`: **52** (12 base + 40 generados por la
+  reparacion libro+folio del 2026-11-19)
 
 ## Verificacion
 
@@ -94,6 +105,8 @@ De los 240 `nuevo`:
 - 0 cursadas con comision `-100`.
 - Libros con colisiones resueltas: `185 FI 001`, `193 FI 001`, `195 FI 001`,
   `198 FI 002`.
+- Libro+folio: **0** grupos con mas de 1 acta (reparado 2026-11-19); **0** actas
+  repartidas en mas de un libro.
 - Equivalencias FI y personas adicionales: ver `HANDOFF.md` y
   `9.Equivalencias/`.
 

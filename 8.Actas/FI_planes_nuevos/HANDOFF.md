@@ -27,7 +27,8 @@ personas adicionales FI) **no aplica a otras facultades**.
 - `mig_actas_examen_FI_nuevo`: **3.995**
 - `mig_actas_examen_detalle_FI_nuevo`: **3.995**
 - `mig_acta_cursada_promocion_FI_nuevo`: **4.421**
-- `mig_libros_de_actas_FI_nuevo`: **12**
+- `mig_libros_de_actas_FI_nuevo`: **12** (52 tras la reparacion libro+folio del
+  2026-11-19; ver seccion al final)
 
 ### Actas
 
@@ -45,7 +46,7 @@ personas adicionales FI) **no aplica a otras facultades**.
 
 ### Libros
 
-- 12 libros.
+- 12 libros (52 tras la reparacion libro+folio del 2026-11-19).
 - Formato Guaraní con espacios: `185 FI 001`, `193 FI 001`, `195 FI 001`,
   `198 FI 002`, `199 FI`, etc.
 - 0 colisiones contra `negocio.sga_libros_actas`.
@@ -58,7 +59,7 @@ En `8.Actas/FI_planes_nuevos`:
 | Archivo | Filas | Columnas |
 |---|---:|---:|
 | `alumnos_FI_nuevo.csv` | 1.627 | 32 |
-| `libros_de_actas_FI_nuevo.csv` | 12 | 14 |
+| `libros_de_actas_FI_nuevo.csv` | 52 | 14 |
 | `actas_examen_FI_nuevo.csv` | 3.995 | 38 |
 | `detalle_actas_examen_FI_nuevo.csv` | 3.995 | 34 |
 | `actas_cursada_FI_nuevo.csv` | 4.421 | 37 |
@@ -141,3 +142,97 @@ numeran al generar.
   `mig_equivalencia` originales.
 - Todo el proceso FI escribe en tablas `*_FI_nuevo` o en archivos locales.
 - Backup de tablas FI: `backup_*_20261117_183937` en `SIU-SIUM`.
+
+## Cierre 2026-11-18
+
+Estado cerrado de la corrida FI:
+
+- Alumnos: 1.627 (1.465 plan viejo / 162 plan nuevo).
+- Examen: 3.995; detalle: 3.995; cursada: 4.421; libros: 12 (52 tras la
+  reparacion libro+folio del 2026-11-19).
+- Numeracion completa; 0 actas con `nro_acta='0'`.
+- 8.verificar y 9.verificar: 0 diferencias.
+- Equivalencias: usar `equivalencias_FI_desde_2026-03-30_filtrado.csv`
+  (**517** filas). No usar el original de 1.570.
+- Personas: los 8 adicionales FI estan en el Excel
+  `mig_personas_ADICIONAL_FI_20261110.xlsx`, listo para subir.
+- Calendario FI 2026: ver
+  `4.Calendario_Academico/HANDOFF_FI_2026.md`.
+
+Pendientes que siguen abiertos (no bloquean el cierre de actas/alumnos):
+
+- 55 filas `_revisar='S'`.
+- 17 examen / 28 cursada de `nuevo` con otra version en Guaraní.
+- 162 alumnos nuevos 312/313/318 y sus 226/403 actas.
+- 199 documentos no cargados en Guaraní.
+- 8 personas FI por subir.
+- Limpieza de filas vacias/hojas auxiliares en los XLSX de calendario.
+
+Regla vigente: **todo este tratamiento es exclusivo de FI (`idfacultad=1`)**.
+No extrapolar a otras facultades.
+
+## Reparacion 2026-11-19: libro+folio repetido
+
+### Sintoma
+
+Al importar las actas de examen, Guaraní rechazó **635 filas de 3.995** con el
+error "mismo libro y mismo folio para actas diferentes" (reportado por Paula).
+
+### Causa
+
+`2.mig_actas_examen_FI.py` no replicaba el paso de la base
+`8.Actas/mig_actas_examen.py` (`modificar_nro_libro_para_diferentes_actas`).
+El folio legacy se reutiliza entre mesas distintas, así que actas diferentes
+quedaban con el mismo `nro_libro + _folio`. El problema es por **acta completa**,
+no por fila: 17 actas abarcan folios de 2 a 5 libros.
+
+### Que hace ahora `3c.numerar_actas_FI.py`
+
+1. Respalda con verificación de conteo las 3 tablas:
+   `mig_actas_examen_FI_nuevo`, `mig_actas_examen_detalle_FI_nuevo` y
+   `mig_libros_de_actas_FI_nuevo` (`backup_<tabla>_<timestamp>`).
+2. Numera `nro_acta = '0'` (comportamiento previo, sin cambios).
+3. Agrupa por `nro_libro + _folio`; conserva el acta de menor `nro_acta` y mueve
+   las demás a libros nuevos incrementales, **por acta completa**:
+   `198 FI 002` → `198 FI 003`, `199 FI` → `199 FI 001`, etc.
+4. Propaga el `nro_libro` a `mig_actas_examen_detalle_FI_nuevo`.
+5. Inserta una fila por libro nuevo en `mig_libros_de_actas_FI_nuevo` con los
+   mismos campos que `5.mig_libros_de_actas_FI.sql`.
+6. Verifica que no queden grupos libro+folio con >1 acta; si queda alguno, hace
+   `rollback` y aborta.
+
+No modifica `nro_acta`, `_folio`, `_libro`, `folio`, notas ni documentos.
+
+### Resultado de la corrida (2026-11-19 15:49)
+
+- Actas movidas: **40** (529 filas).
+- Libros: **12 → 52** (48 de examen + 4 de cursada).
+- Nuevos: `198 FI 003-004`, `199 FI 001-012`, `200 FI 001-017`,
+  `201 FI 001-009`.
+- Examen/detalle: **3.995 / 3.995** filas.
+- Grupos libro+folio con >1 acta: **0**.
+- Actas repartidas en más de un libro: **0**.
+- Detalle con `nro_libro` distinto al examen: **0**.
+- `5b.resolver_colisiones_libros_FI.py`: sin colisiones contra Guaraní.
+
+Backups de la corrida:
+
+- `backup_mig_actas_examen_FI_nuevo_20261119_154923_245379` (3.995)
+- `backup_mig_actas_examen_detalle_FI_nuevo_20261119_154923_245379` (3.995)
+- `backup_mig_libros_de_actas_FI_nuevo_20261119_154923_245379` (12)
+
+### Secuencia usada
+
+`3c.numerar_actas_FI.py` → `5b.resolver_colisiones_libros_FI.py` →
+`7.exportar_FI.py`.
+
+CSV re-exportados en `8.Actas/FI_planes_nuevos/` (2026-11-19 15:49):
+`actas_examen_FI_nuevo.csv` (3.995), `detalle_actas_examen_FI_nuevo.csv`
+(3.995), `libros_de_actas_FI_nuevo.csv` (52), `actas_cursada_FI_nuevo.csv`
+(4.421) y `alumnos_FI_nuevo.csv` (1.627).
+
+### Pendiente para futuras corridas
+
+- Replicar la desambiguación libro+folio en `2.mig_actas_examen_FI.py` para que
+  la generación desde cero no repita el problema (hoy solo la repara `3c`).
+- Agregar las 3 tablas FI a `0b.backup_tablas_FI.sql`, que hoy no las incluye.
