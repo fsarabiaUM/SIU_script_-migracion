@@ -16,6 +16,10 @@ de actas en `SIU-SIUM`.
 - `asignar_numeros_acta()` numera por grupo
   `(anio_academico, fecha, _geo_id, actividad_codigo, _libro)`.
 - Cada grupo recibe un número consecutivo desde un valor inicial por facultad.
+- Los valores iniciales se mantienen **estáticos**. Antes de asignar se debe
+  verificar el máximo existente en `negocio.sga_actas` con `origen = 'E'`
+  (verificación pendiente de implementar); si el valor estático es menor o igual
+  al máximo, abortar.
 - Antes de asignar, verifica en PostgreSQL que el número no exista en
   `negocio.sga_libros_actas`; si existe, lo salta.
 - Carga globalmente los `nro_libro` existentes en `negocio.sga_libros_actas` y
@@ -36,7 +40,7 @@ Valores iniciales:
 | fcmadm | 310000 |
 | fcsadm | 451794 |
 | fceadm | 514117 |
-| fiadm | 635628 |
+| fiadm | 637132 |
 
 ## Actas de cursada y promoción
 
@@ -44,7 +48,10 @@ Valores iniciales:
   `nro_libro = R_<acrónimo>_<geo>_<lectivo>`; si no hay geo, `R_<acrónimo>_<lectivo>`.
 - `asignar_numeros_acta()` numera por grupo
   `(anio_academico, fecha, _geo_id, actividad_codigo)`.
-- No verifica números existentes en PostgreSQL.
+- Actualmente no verifica números existentes en PostgreSQL. Para la próxima
+  corrida se debe verificar el máximo de `negocio.sga_actas` con
+  `origen = 'R'` antes de numerar; si el valor estático es menor o igual al
+  máximo, abortar. Verificación pendiente de implementar.
 
 Valores iniciales:
 
@@ -55,7 +62,7 @@ Valores iniciales:
 | fcmadm | 300000 |
 | fcsadm | 407623 |
 | fceadm | 500719 |
-| fiadm | 600000 |
+| fiadm | 617717 |
 
 ## Libros de actas
 

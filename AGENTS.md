@@ -50,6 +50,25 @@ equivalencias FI y personas adicionales FI) es **exclusivo de `idfacultad = 1`**
 No aplicar a otras facultades. Estado, reglas y pendientes:
 `8.Actas/FI_planes_nuevos/HANDOFF.md`.
 
+## Pendientes críticos para la próxima corrida
+
+- **Numeración de actas:** mantener los valores iniciales estáticos actuales, pero
+  antes de numerar verificar en PostgreSQL `negocio.sga_actas`:
+  - máximo número con `origen = 'R'` para cursada/promoción;
+  - máximo número con `origen = 'E'` para examen.
+  Si el valor estático es menor o igual al máximo existente, abortar y revisar la
+  constante. Si PostgreSQL no responde, abortar antes de escribir. Queda pendiente
+  definir si la verificación se aplica también a los scripts FI (`2`, `3`, `3c`).
+- **FI plan 322:** `propuesta` ya tiene `plan_siu = 322`
+  (`id_plan = 16`, `idcarrera = 2`, `carrera_siu = 31`, 51 actividades) en
+  reemplazo de 312. Antes de regenerar FI, verificar que
+  `SIU-SIUM.mig_alumnos_para_SIU` no tenga filas FI con
+  `plan_version_actual = 312`. Si las tiene, regenerarlo desde `5.Matriculas`;
+  de lo contrario no cruzan con `mig_fi_alumnos_clasificacion.plan_nuevo = 322`
+  y se pierden alumnos/actas. Controles en
+  `8.Actas/FI_planes_nuevos/6.verificaciones_FI.sql`; regenerar también
+  equivalencias y CSV.
+
 ## Flujo de trabajo
 
 1. Leer el script afectado y sus verificaciones/validaciones relacionadas.

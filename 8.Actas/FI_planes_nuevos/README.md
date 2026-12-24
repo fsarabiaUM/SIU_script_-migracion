@@ -32,7 +32,7 @@ Estado de la ultima corrida y pendientes: `HANDOFF.md`.
 | **Total** | **1.627** | | |
 
 De los 240 `nuevo`:
-- 162 usan plan nuevo 312/313/318.
+- 162 usan plan nuevo 322/313/318.
 - 78 usan plan viejo.
 - 55 filas de `mig_alumnos` se construyen desde `mig_alumnos_para_SIU` con el
   plan viejo y quedan `_revisar='S'`.
@@ -99,6 +99,12 @@ De los 240 `nuevo`:
 - 0 documentos sin alumno.
 - 0 actas de otra carrera.
 - 0 planes fuera de `propuesta`.
+- 0 filas FI con `plan_version = 312`: `mig_alumnos_para_SIU`,
+  `mig_alumnos_FI_nuevo` y actas. Si `mig_alumnos_para_SIU` conserva 312, esos
+  alumnos no cruzan con el plan 322 y se pierden alumnos/actas; regenerarlo
+  antes de FI.
+- 0 alumnos clasificados sin fila en `mig_alumnos_FI_nuevo`. Controles al final
+  de `6.verificaciones_FI.sql`.
 - 0 actas del plan 10/3 TDS.
 - 0 posteriores al corte en planes nuevos.
 - 0 de plan viejo fuera de lectivo 37.

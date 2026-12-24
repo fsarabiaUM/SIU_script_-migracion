@@ -111,3 +111,36 @@ GROUP BY _grupo;
 SELECT 'ALUMNOS_POR_IDPLAN' AS control, _idplan, _idcarrera, plan_version_actual, COUNT(*) AS total
 FROM `SIU-SIUM`.mig_alumnos_FI_nuevo
 GROUP BY _idplan, _idcarrera, plan_version_actual;
+
+-- ======================================================================
+-- VERIFICACIONES PLAN 322 / RESIDUOS 312
+-- Si aparece cualquier fila con 312, NO continuar: esos alumnos no
+-- cruzan contra mig_fi_alumnos_clasificacion.plan_nuevo = 322 y se
+-- perderian alumnos/actas.
+-- Resultado esperado: 0 en todas.
+-- ======================================================================
+
+SELECT 'PLAN_312_EN_MIG_ALUMNOS_PARA_SIU' AS control, COUNT(*) AS total
+FROM `SIU-SIUM`.mig_alumnos_para_SIU
+WHERE _idfacultad = 1
+  AND plan_version_actual = 312;
+
+SELECT 'PLAN_312_EN_ALUMNOS_FI_NUEVO' AS control, COUNT(*) AS total
+FROM `SIU-SIUM`.mig_alumnos_FI_nuevo
+WHERE plan_version_actual = 312;
+
+SELECT 'PLAN_312_EN_ACTAS_EXAMEN_FI' AS control, COUNT(*) AS total
+FROM `SIU-SIUM`.mig_actas_examen_FI_nuevo
+WHERE _plan_version = 312;
+
+SELECT 'PLAN_312_EN_ACTAS_CURSADA_FI' AS control, COUNT(*) AS total
+FROM `SIU-SIUM`.mig_acta_cursada_promocion_FI_nuevo
+WHERE plan_version = 312;
+
+SELECT 'ALUMNOS_CLASIFICADOS_SIN_FILA_FI' AS control, COUNT(*) AS total
+FROM `SIU-SIUM`.mig_fi_alumnos_clasificacion c
+LEFT JOIN `SIU-SIUM`.mig_alumnos_FI_nuevo a
+  ON a.nro_documento = c.nro_documento
+ AND a.tipo_documento = c.tipo_documento
+WHERE c.grupo IN ('ya_migrado_fi', 'nuevo')
+  AND a.nro_documento IS NULL;

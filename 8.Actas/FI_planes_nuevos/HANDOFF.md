@@ -122,13 +122,38 @@ En `8.Actas/FI_planes_nuevos`:
 `3c.numerar_actas_FI.py` es opcional: repara tablas ya generadas. `2` y `3`
 numeran al generar.
 
+## Verificacion critica antes de regenerar FI
+
+El plan de ingreso 312 fue reemplazado por el plan 322. En `propuesta` ya
+existe `plan_siu = 322` (`id_plan = 16`, `idcarrera = 2`, `carrera_siu = 31`)
+con 51 actividades, por lo que la clasificacion y las actas deben generarse
+en 322.
+
+Antes de ejecutar `1b` / `mig_alumnos_FI_nuevo.sql`:
+
+- Verificar que `SIU-SIUM.mig_alumnos_para_SIU` no tenga filas FI con
+  `plan_version_actual = 312`.
+- Si quedan filas con 312, no cruzan contra
+  `mig_fi_alumnos_clasificacion.plan_nuevo = 322` en
+  `mig_alumnos_FI_nuevo.sql` y **se pierden alumnos/actas**.
+- Si aparecen filas con 312, regenerar `mig_alumnos_para_SIU` desde
+  `5.Matriculas` con la propuesta actualizada antes de correr FI.
+
+Las consultas de control estan al final de `6.verificaciones_FI.sql`
+(`PLAN_312_EN_*` y `ALUMNOS_CLASIFICADOS_SIN_FILA_FI`). Todas deben devolver
+**0**.
+
+`1.cargar_cambio_plan_FI.sql:65` todavia filtra `IN (312, 313, 318)`; si se
+usa, actualizar a `IN (322, 313, 318)`. El `README.md` indica que ese script no
+se usa en la corrida actual.
+
 ## Pendientes de revision
 
 - 55 filas `_revisar='S'` en `mig_alumnos_FI_nuevo`.
 - 17 examen / 28 cursada de `nuevo` con plan viejo donde Guaraní tiene otra
   version (`126 vs 196`, `93 vs 143/210/213`, `313 vs 202/205/253/245/215`).
 - 162 alumnos de plan nuevo no estan en Guaraní; sus 226/403 actas requieren los
-  planes 312/313/318.
+  planes 322/313/318.
 - 199 documentos de actas no estan en Guaraní (162 nuevos + 37 `nuevo` viejos).
 - Planes con alumnos pero sin actas: 241 (4), 197 (2), 198 (2), 242 (1).
 - 8 personas FI listas para subir.
@@ -163,7 +188,7 @@ Pendientes que siguen abiertos (no bloquean el cierre de actas/alumnos):
 
 - 55 filas `_revisar='S'`.
 - 17 examen / 28 cursada de `nuevo` con otra version en Guaraní.
-- 162 alumnos nuevos 312/313/318 y sus 226/403 actas.
+- 162 alumnos nuevos 322/313/318 y sus 226/403 actas.
 - 199 documentos no cargados en Guaraní.
 - 8 personas FI por subir.
 - Limpieza de filas vacias/hojas auxiliares en los XLSX de calendario.

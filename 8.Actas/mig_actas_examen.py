@@ -30,8 +30,8 @@ class MigradorActasExamen:
     
         
         valores_iniciales = {
-            2: 120922, 3: 220217, 14: 310000,
-            4: 451794, 5: 514117, 1: 637132
+            2: 121465, 3: 220583, 14: 321718,
+            4: 451794, 5: 515226, 1: 637939
         }
         
         valor_inicial = valores_iniciales.get(facultad_id, 0)
@@ -856,7 +856,7 @@ class MigradorActasExamen:
                     
                     # self.eliminar_actas_recientes('2026-04-27',facultad) 
 
-                    self.eliminar_actas_antiguas('2026-03-30',facultad)
+                    # self.eliminar_actas_antiguas('2026-03-30',facultad)
                     
                     # self.eliminar_actas_desde_lectivo(37,facultad)
                     

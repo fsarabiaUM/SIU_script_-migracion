@@ -1,0 +1,213 @@
+VALIDACION DE NUMERACION DE ACTAS
+=================================
+Fecha de ultima actualizacion: 2026-12-24
+Base staging: MySQL `SIU-SIUM` en tales.um.edu.ar
+Base produccion/Guarani: PostgreSQL `negocio.sga_actas` (toba_3_3)
+Objetivo: validar que los nro_acta que se van a migrar no colisionen con
+actas ya existentes en produccion y dejar registro de los rangos usados.
+
+
+1. REGLA GENERAL
+----------------
+- El numero de acta esta en negocio.sga_actas.nro_acta y puede ser texto:
+  nunca usar MAX(nro_acta) directo (ordena alfabeticamente).
+- Extraer la parte numerica final y castear a bigint:
+  (substring(nro_acta::text FROM '([0-9]+)$'))::bigint
+- Filtrar por origen:
+    'R' = actas de cursada y promocion
+    'E' = actas de examen
+- Los valores iniciales de numeracion son estaticos por facultad.
+  Antes de numerar, verificar el maximo existente en produccion dentro del
+  rango de la facultad y del origen.
+- Si valor_inicial <= maximo_existente: ABORTAR y revisar la constante.
+  El valor inicial debe ser mayor al maximo (normalmente maximo + 1).
+- No comparar contra el maximo global de todas las facultades: cada facultad
+  tiene su propio rango por bloque de 100.000.
+- En staging, nro_acta = '0' significa sin numerar; no cuenta para el maximo.
+
+
+2. RANGOS Y CONSTANTES POR FACULTAD
+-----------------------------------
+Rango por facultad (bloque de 100.000):
+
+  id 1  fiadm    600000 - 699999
+  id 2  fauadm   100000 - 199999
+  id 3  fcjsadm  200000 - 299999
+  id 4  fcsadm   400000 - 499999
+  id 5  fceadm   500000 - 599999
+  id 14 fcmadm   300000 - 399999
+
+Constantes activas en codigo al 2026-12-24:
+
+  Facultad  id   R cursada/promocion   E examen   Estado de validacion
+  --------  --   -------------------   --------   --------------------
+  fauadm    2    107866                121465     OK prod: max R=107865, E=121464
+  fcjsadm   3    203355                220583     Sin verificacion registrada
+  fcmadm    14   301859                321718     OK prod: max R=301858, E=321717
+  fcsadm    4    407623                451794     Sin verificacion registrada
+  fceadm    5    500284 (revisar)      515226     R colisiona segun validacion
+                                                  previa: debe ser 500719;
+                                                  E 515226 libre
+  fiadm     1    principal 618260      principal 637939
+                 FI_nuevo 617717       FI_nuevo 637132
+                 (staging FI ya fue desplazado; ver seccion 4)
+
+Archivos donde estan las constantes:
+
+  R cursada/promocion:
+    8.Actas/2.mig_acta_cursada_promocion.py:110
+      valores_iniciales = {2: 107866, 3: 203355, 14: 301859,
+                           4: 407623, 5: 500284, 1: 618260}
+
+  E examen:
+    8.Actas/mig_actas_examen.py:32-35
+      valores_iniciales = {2: 121465, 3: 220583, 14: 321718,
+                           4: 451794, 5: 515226, 1: 637939}
+
+  FI planes nuevos / FI_nuevo (hardcodeados):
+    8.Actas/FI_planes_nuevos/2.mig_actas_examen_FI.py:163      637132
+    8.Actas/FI_planes_nuevos/3.mig_acta_cursada_promocion_FI.py:147  617717
+    8.Actas/FI_planes_nuevos/3c.numerar_actas_FI.py:210        637132
+    8.Actas/FI_planes_nuevos/3c.numerar_actas_FI.py:241        617717
+
+OBSERVACION: doc/proceso_actas.md quedo desactualizado respecto de varias
+constantes activas (por ejemplo FCM, FAUD, FCE y FI). Tomar este TXT y el
+codigo como referencia hasta actualizar la documentacion.
+
+
+3. CONSULTA DE CONTROL EN PRODUCCION (PostgreSQL)
+-------------------------------------------------
+Ejecutar en modo lectura. Cambiar BETWEEN segun la facultad a validar.
+
+  SELECT
+      btrim(origen)::text AS origen,
+      MAX((substring(nro_acta::text FROM '([0-9]+)$'))::bigint) AS ultimo_nro_acta,
+      COUNT(*) AS cantidad,
+      COUNT(DISTINCT (substring(nro_acta::text FROM '([0-9]+)$'))::bigint) AS distintos
+  FROM negocio.sga_actas
+  WHERE btrim(origen) IN ('E', 'R')
+    AND (substring(nro_acta::text FROM '([0-9]+)$'))::bigint
+        BETWEEN 600000 AND 699999    -- ajustar rango de la facultad
+  GROUP BY btrim(origen)
+  ORDER BY btrim(origen);
+
+Para verificar colisiones reales contra un conjunto de numeros:
+
+  SELECT btrim(origen)::text AS origen,
+         COUNT(*) AS filas,
+         COUNT(DISTINCT (substring(nro_acta::text FROM '([0-9]+)$'))::bigint) AS distintos,
+         MIN((substring(nro_acta::text FROM '([0-9]+)$'))::bigint) AS min_nro,
+         MAX((substring(nro_acta::text FROM '([0-9]+)$'))::bigint) AS max_nro
+  FROM negocio.sga_actas
+  WHERE (btrim(origen) = 'R'
+         AND (substring(nro_acta::text FROM '([0-9]+)$'))::bigint BETWEEN <r_min> AND <r_max>)
+     OR (btrim(origen) = 'E'
+         AND (substring(nro_acta::text FROM '([0-9]+)$'))::bigint BETWEEN <e_min> AND <e_max>)
+  GROUP BY btrim(origen)
+  ORDER BY btrim(origen);
+
+Si la consulta de colisiones devuelve filas, hay colision; no avanzar.
+Si devuelve 0 filas para los rangos nuevos, esos rangos estan libres.
+
+
+4. FI (id_facultad = 1): ESTADO AL 2026-12-24
+---------------------------------------------
+Produccion verificada:
+  R maximo = 618825 (cantidad observada 18782 en ultima lectura)
+  E maximo = 638970 (cantidad observada 29122 en ultima lectura)
+
+IMPORTANTE: FI tiene dos juegos de tablas de staging:
+  - tablas _FI_nuevo (planes nuevos)
+  - tablas principales
+Y en examenes el detalle tambien copia nro_acta; actualizar cabecera y
+detalle juntos.
+
+Rangos previos al desplazamiento:
+  R  mig_acta_cursada_promocion_FI_nuevo  617717 - 618259 (543 numeros, 4421 filas)
+  R  mig_acta_cursada_promocion           618260 - 618716 (457 numeros, 5356 filas)
+  E  mig_actas_examen_FI_nuevo            637132 - 637938 (807 numeros, 3995 filas)
+  E  mig_actas_examen_detalle_FI_nuevo    637132 - 637938 (807 numeros, 3995 filas)
+  E  mig_actas_examen                     637939 - 638486 (548 numeros, 3807 filas)
+  E  mig_actas_examen_detalle             637939 - 638486 (548 numeros, 3807 filas)
+
+Desplazamiento aplicado en staging (COMMIT confirmado y verificado):
+  R: delta +1109 sobre ambos conjuntos (prod max 618825 -> inicio 618826)
+  E: delta +1839 sobre cabeceras y detalles (prod max 638970 -> inicio 638971)
+
+Estado actual verificado:
+  mig_acta_cursada_promocion_FI_nuevo  618826 - 619368 (543 numeros)
+  mig_acta_cursada_promocion           619369 - 619825 (457 numeros)
+  mig_actas_examen_FI_nuevo            638971 - 639777 (807 numeros)
+  mig_actas_examen_detalle_FI_nuevo    638971 - 639777 (807 numeros)
+  mig_actas_examen                     639778 - 640325 (548 numeros)
+  mig_actas_examen_detalle             639778 - 640325 (548 numeros)
+
+Colisiones en produccion dentro de esos rangos nuevos: 0 filas.
+
+PENDIENTE DE ACTUALIZAR EN CODIGO (antes de la proxima generacion de FI):
+
+  FI_nuevo (inicio de cada tabla _FI_nuevo):
+    8.Actas/FI_planes_nuevos/2.mig_actas_examen_FI.py:163
+      637132 -> 638971
+    8.Actas/FI_planes_nuevos/3.mig_acta_cursada_promocion_FI.py:147
+      617717 -> 618826
+    8.Actas/FI_planes_nuevos/3c.numerar_actas_FI.py:210
+      637132 -> 638971
+    8.Actas/FI_planes_nuevos/3c.numerar_actas_FI.py:241
+      617717 -> 618826
+
+  Principales (inicio de mig_acta_cursada_promocion / mig_actas_examen):
+    8.Actas/2.mig_acta_cursada_promocion.py:110
+      1: 618260 -> 1: 619369
+    8.Actas/mig_actas_examen.py:34
+      1: 637939 -> 1: 639778
+
+  Nota: si NO se actualizan estas constantes y se vuelven a generar las tablas,
+  se regeneraran los numeros viejos y volvera la colision.
+
+
+5. COMO DESPLAZAR UNA NUMERACION YA GENERADA (si hace falta)
+-------------------------------------------------------------
+Si las actas ya estan numeradas en staging y solo se quiere correr el rango
+para evitar produccion, es correcto sumar un delta fijo a cada nro_acta:
+
+  delta = (max_prod + 1) - min_actual_del_conjunto
+
+Aplicar el mismo delta a TODAS las tablas que comparten la secuencia:
+  - cursada/promocion: tabla principal + _FI_nuevo si corresponde
+  - examen: cabecera + detalle + _FI_nuevo (cabecera y detalle)
+Conservar la agrupacion: todos los registros del mismo grupo deben recibir
+el mismo delta. Actualizar solo filas con numero asignado (no '0').
+
+Patron de UPDATE (MySQL, nro_acta es texto):
+
+  START TRANSACTION;
+  UPDATE `SIU-SIUM`.tabla
+  SET nro_acta = CAST(CAST(nro_acta AS UNSIGNED) + <delta> AS CHAR)
+  WHERE _IDFacultad = <id>             -- o _idfacultad segun tabla
+    AND nro_acta REGEXP '^[0-9]+$'
+    AND CAST(nro_acta AS UNSIGNED) BETWEEN <min_actual> AND <max_actual>;
+
+  -- Verificar MIN/MAX y que no existan huecos/duplicados inesperados.
+  -- Recien despues: COMMIT;
+
+Si se cierra la sesion sin COMMIT, MySQL hace rollback: los cambios no quedan.
+Una transaccion abierta no se ve desde otra conexion hasta el COMMIT.
+
+
+6. CHECKLIST PARA LA PROXIMA SESION
+-----------------------------------
+1. Confirmar facultad objetivo y su rango de 100.000.
+2. Leer las constantes activas en los scripts (seccion 2) y verificar que no
+   esten desactualizadas respecto de este TXT.
+3. Ejecutar la consulta de produccion (seccion 3) en modo lectura.
+4. Comparar max R/E con las constantes de la facultad.
+   - Si constante <= max: abortar o proponer nuevo inicio (max + 1).
+   - Para FI considerar tambien los rangos de _FI_nuevo y principal.
+5. Si ya existen actas numeradas en staging y solo se desplaza:
+   calcular delta = (max_prod + 1) - min_actual; aplicar a todas las tablas
+   relacionadas; actualizar constantes de codigo; verificar antes de COMMIT.
+6. Revisar que cabecera y detalle de examenes tengan el mismo rango.
+7. Confirmar que la consulta de colisiones en produccion devuelva 0 filas.
+8. Dejar registro de fecha, facultad, maximos de produccion, rangos staging
+   resultantes y si se hizo COMMIT.
